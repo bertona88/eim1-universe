@@ -1,0 +1,22 @@
+{
+  "name": "river-of-years",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/bundle.mjs && bash scripts/build.sh && node scripts/validate-artifact.mjs",
+    "db:generate": "drizzle-kit generate",
+    "preview": "node scripts/preview.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.11",
+    "drizzle-kit": "0.31.10",
+    "drizzle-orm": "0.45.2"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

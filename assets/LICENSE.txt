@@ -1,0 +1,17 @@
+River of Years audio
+
+The following eight files were AI-generated via Sound for River of Years.
+
+Music and ambience
+  dance.mp3, lake.mp3, path.mp3
+
+Sound effects
+  bell.mp3, chime.mp3, gift.mp3, step.mp3, water.mp3
+
+You may use, copy, modify and distribute these files as part of River of
+Years, including forks, modified versions and playable builds of the game.
+Keep this notice with any copy you distribute. The game serves this notice
+at /licenses.txt.
+
+This permission does not cover standalone redistribution or use in other
+projects. The MIT license for the code does not apply to these audio files.
