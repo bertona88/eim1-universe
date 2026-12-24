@@ -1,3 +1,4 @@
+import {inviteCode,shareLink} from './share.js'
 import {makeDanceRipple} from './ripple.js'
 import {openLoom} from './loom.js'
 import {STOPS,SPAWN,LIMIT} from './map.js'
@@ -76,13 +77,30 @@ function open(key,head,sub,content){
  panel.innerHTML='<header><div><small>'+sub+'</small><h2>'+head+'</h2></div>'+tool('close','Close')+'</header>'+content
  panel.scrollTop=0;panel.focus({preventScroll:true})
 }
+const shareButton=()=>btn('share',ico('gift')+' Invite a friend')
+let silk
+function invitation(){
+ $('#silkGift')?.remove()
+ silk=inviteCode(location.hash)
+ if(!silk)return
+ const note=document.createElement('aside')
+ note.id='silkGift'
+ note.innerHTML=btn('wearGift','<span class="swatches">'+silk.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span> Wear your friend’s silk')+'<button data-a="dismiss" aria-label="Dismiss invitation">'+ico('close')+'</button>'
+ $('#hud').append(note)
+}
+function dismiss(){
+ $('#silkGift')?.remove();silk=null
+ if(inviteCode(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+}
+invitation()
+window.addEventListener('hashchange',invitation)
 const row=(a,t)=>'<div class="row"><span>'+a+'</span><b>'+t+'</b></div>'
 function menu(reset=false){
  open('menu','River of Years','Valley guide',reset?'<p>Erase your years, friendships and keepsakes on this device?</p>'+btn('delete','Erase journey')+btn('menu','Cancel'):`
  <p>Carry one wish across seven islands. Follow the gold star or tap a name to fly there.</p>
  ${row(mobile?'Drag the stick':'W A S D · Arrow keys','Move')+row('Drag the view','Look around')+row(mobile?'Hold Fly':'Hold Space','Rise and glide')+row(mobile?'Tap a name':'E · Enter','Talk or travel')+row(mobile?'Dance':'X','Invite a crowd')+row(mobile?'Tap the map':'M · J · R','Map · Journal · Robes')}
  <p>One minute here is a year. After sixty years you grow young again. Your bonds and keepsakes stay. Progress saves on this device.</p>
- ${btn('time',ico('time')+' Explore lifetimes')}<div class="choices">${btn('eye','Hide controls')+btn('home','Return home')+btn('reset','Start over')+btn('close','Resume','gold')}</div>`)
+ ${shareButton()+btn('time',ico('time')+' Explore lifetimes')}<div class="choices">${btn('eye','Hide controls')+btn('home','Return home')+btn('reset','Start over')+btn('close','Resume','gold')}</div><div class="links"><a href="/guide" target="_blank" rel="noopener">Game guide</a><a href="/source" target="_blank" rel="noopener">GitHub source</a></div>`)
 }
 function atlas(){
  const terrain=STOPS.map(({id,x,z})=>[50+x*1.76,50+z*1.7,id])
@@ -200,7 +218,7 @@ function complete(){
  save()
 }
 function ending(){
- open('ending','A wish takes flight','Festival of years · Year '+year(),'<p>“'+MOTIFS[data.wish]+'.”</p><p>Seven keepers carried your words. Watch the lanterns climb and the dance travel across the water.</p>'+btn('close','Join the festival','gold')+btn('again','Begin another wish'))
+ open('ending','A wish takes flight','Festival of years · Year '+year(),'<p>“'+MOTIFS[data.wish]+'.”</p><p>Seven keepers carried your words. Watch the lanterns climb and the dance travel across the water.</p>'+btn('close','Join the festival','gold')+btn('again','Begin another wish')+shareButton())
 }
 function fly(i){
  if(mode)endPanel()
@@ -271,6 +289,13 @@ function action(a){
  }
  if(['bow','wave','embrace'].includes(a)){emote(a);return}
  switch(a){
+ case 'share':shareLink(data.coat===-1?data.customRobe:null,panel);break
+ case 'dismiss':dismiss();break
+ case 'wearGift':
+  if(silk){
+   data.coat=-1;data.customRobe=silk;save();fx('chime');notify('Wearing your friend’s silk.');dismiss()
+  }
+  break
  case 'menu':menu();break
  case 'reset':menu(true);break
  case 'delete':data={time:0,round:0,progress:0,wish:0,coat:0,met:[],bonds:Array(17).fill(0),last:[],x:SPAWN.x,z:SPAWN.z,yaw:0};festival=showEnd=0;if(dancing)dance();npcs.forEach(n=>{n.danceEnd=n.reply=0});home();break
@@ -307,7 +332,7 @@ window.addEventListener('keydown',e=>{
   if(k==='Escape'||{KeyM:'map',KeyR:'robe',KeyJ:'book',KeyT:'time'}[k]===mode){e.preventDefault();endPanel()}
   else if((k==='Enter'||k==='KeyE')&&mode==='talk'&&document.activeElement===panel){e.preventDefault();if(!e.repeat)panel.querySelector('.gold')?.click()}
   else if(k==='Tab'){
-   const all=[...panel.querySelectorAll('button:not(:disabled)')], n=all.indexOf(document.activeElement)
+   const all=[...panel.querySelectorAll('button:not(:disabled),a,input')], n=all.indexOf(document.activeElement)
    if(e.shiftKey&&n<=0){e.preventDefault();all.at(-1)?.focus()}
    if(!e.shiftKey&&n===all.length-1){e.preventDefault();all[0]?.focus()}
   }

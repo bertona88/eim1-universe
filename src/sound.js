@@ -1,7 +1,7 @@
 // The three music/ambience stems and individual cues are rendered Sound clips.
 export function createMixer(){
   let on=false,party=false,ctx,bus,fadeTimer
-  const files={},playing={},queued=new Map(),last={}
+  const files={},playing={},last={}
   const get=(name)=>files[name]??=(fetch('/'+name+'.mp3').then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)))
   const gains={lake:.56,dance:.52,path:.22,step:.66,water:.7,gift:.46,chime:.68,bell:.55}
   function volume(name){

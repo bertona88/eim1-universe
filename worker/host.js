@@ -28,6 +28,8 @@ export default {async fetch(req,env){
   const url=new URL(req.url)
   if(url.pathname==='/api/lake')return meet(req,env)
   if(!['GET','HEAD'].includes(req.method))return new Response(null,{status:405})
+  if(url.pathname==='/source')return Response.redirect('https://github.com/bertona88/river-of-years',302)
+  if(url.pathname==='/guide/'||url.pathname==='/guide.html')return Response.redirect(new URL('/guide',url),301)
   const path=url.pathname==='/'?'/index.html':url.pathname
   const file=FILES[path]
   if(!file || !Array.isArray(file))return new Response('Not found',{status:404})

@@ -1,6 +1,8 @@
 # River of Years
 
-[Play at eim1verse.com](https://eim1verse.com/)
+[Play at eim1verse.com](https://eim1verse.com/) · [Player’s guide](https://eim1verse.com/guide) · [Sites mirror](https://eim1verse.abertoncini.chatgpt.site/)
+
+![A year passes every minute in River of Years](public/share.jpg)
 
 Glide between seven islands, meet 17 travelers and send a wish downriver in a paper lantern. Each minute of play marks a year. When a new lifetime begins, your friendships carry over.
 
@@ -17,6 +19,8 @@ npm ci && npm run build && npm run preview
 Open [localhost on port 4784](http://127.0.0.1:4784/). To choose another port, run `PORT=8080 npm run preview`. Rebuild after editing the source, then refresh the page.
 
 Use **WASD** or the arrow keys to move. Drag to look around and hold **Space** to fly. Press **E** to reach Lian and talk to her. Open the map with **M**, the journal with **J** and the wardrobe with **R**. Press **X** to dance. On a touchscreen, use the stick and the on-screen buttons.
+
+Open the wardrobe, weave a poem and wear it. Choose **Invite a friend** in the menu to share a link that lets another player try your colors.
 
 ## How it works
 

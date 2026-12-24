@@ -1,6 +1,10 @@
 import {build} from 'esbuild'
 import {readFileSync as read, writeFileSync as write, readdirSync} from 'node:fs'
 const files={}
+files['/guide']=['text/html; charset=utf-8',read('public/guide.html','utf8')]
+files['/share.jpg']=['image/jpeg',read('public/share.jpg').toString('base64'),true]
+files['/robots.txt']=['text/plain; charset=utf-8',read('public/robots.txt','utf8')]
+files['/sitemap.xml']=['application/xml; charset=utf-8',read('public/sitemap.xml','utf8')]
 const b=await build({entryPoints:['src/main.js','src/game.css'],bundle:true,minify:true,write:false,outdir:'web',target:'es2021',format:'esm',legalComments:'inline'})
 for(const o of b.outputFiles) {
   let name=o.path.split('/').pop()

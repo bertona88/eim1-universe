@@ -180,3 +180,17 @@ kbd{display:inline-grid;place-items:center;font:500 .875rem var(--sans);backgrou
 #ui #panel.map > button{padding-block:7px;min-height:41px;margin:3px 0}
 #panel.map{width:min(450px,100%)}
 @media (max-height:700px){#atlas{height:168px}}
+#panel .links{display:flex;justify-content:center;align-items:center;gap:24px;padding-top:7px}
+#panel .links a{color:var(--honey);font-size:.93rem;text-decoration-color:#c8a05b80;text-underline-offset:4px;padding-block:10px}
+#panel .links a:hover{color:white}
+.inviteBox{color:var(--honey);font:500 .9rem var(--sans);margin:7px 0 10px}
+.inviteBox input{border:1px solid var(--line);border-radius:4px;background:#1a1017;color:var(--ivory);font:1rem var(--sans);width:100%;padding:8px;margin-top:8px;user-select:all;-webkit-user-select:all}
+#silkGift{position:absolute;top:calc(var(--top) + 77px);left:50%;transform:translateX(-50%);background:#341e24ed;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;white-space:nowrap;box-shadow:0 3px 12px #291a2244;pointer-events:auto}
+#ui #silkGift button{font:1.04rem var(--type);color:var(--ivory);min-height:44px;padding:8px 13px}
+#ui #silkGift button:hover{color:var(--honey)}
+#ui #silkGift [data-a=dismiss]{border-left:1px solid var(--line);padding:8px 10px}
+#ui #silkGift svg{height:19px;width:19px}
+#silkGift .swatches{display:flex}
+#silkGift .swatches i{width:12px}
+@media (max-width:920px){#silkGift{top:calc(var(--top) + 124px)}}
+@media (max-height:480px){#silkGift{top:calc(var(--top) + 103px)}}
