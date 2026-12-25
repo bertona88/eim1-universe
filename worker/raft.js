@@ -11,7 +11,7 @@ export async function readLake(db,now,actor=''){
     sql(db,'SELECT id,author,line,hue,at,partner,answer,lit FROM lanterns WHERE at>? ORDER BY at DESC LIMIT 32',now-month),
     sql(db,'SELECT at,name,kind,text,marker FROM moments WHERE at>? ORDER BY at DESC,rowid DESC LIMIT 24',now-900000),
     sql(db,"SELECT at,name FROM moments WHERE kind='gather' AND at>? ORDER BY at DESC LIMIT 1",now-300000),
-    sql(db,'SELECT id,author,line,hue,at,partner,answer,lit FROM lanterns WHERE at>? AND owner=? ORDER BY at DESC LIMIT 6',now-month,actor)
+    sql(db,'SELECT id,author,line,hue,at,partner,answer,lit FROM lanterns WHERE at>? AND (owner=? OR reply_by=?) ORDER BY coalesce(lit,at) DESC LIMIT 12',now-month,actor,actor)
   ])
   const fest=party.results[0],lanterns=lines.results
   return {now,festivalUntil:fest?fest.at+300000:0,host:fest?.name||'',lanterns,events:news.results,

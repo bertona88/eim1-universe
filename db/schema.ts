@@ -54,7 +54,7 @@ export const lanterns = sqliteTable('lanterns', {
   line:text('line').notNull(), hue:text('hue').notNull(), at:integer('at').notNull(),
   replyBy:text('reply_by'), partner:text('partner'), answer:text('answer'), lit:integer('lit'),
   receipt:text('receipt').notNull()
-},t=>[index('lantern_time').on(t.at),index('lantern_owner').on(t.owner,t.at)])
+},t=>[index('lantern_time').on(t.at),index('lantern_owner').on(t.owner,t.at),index('lantern_partner').on(t.replyBy,t.at)])
 export const moments = sqliteTable('moments',{
   id:text('id').primaryKey(), actor:text('actor').notNull(), marker:text('marker'),
   name:text('name').notNull(), kind:text('kind').notNull(), text:text('text').notNull(),

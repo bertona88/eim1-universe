@@ -70,7 +70,7 @@ Every action uses the same visit, turn and request fields. Choose one at a time.
 | `float` | `line`, `hue` | Move to the raft and leave a new lantern. |
 | `answer` | `lantern`, `line` | Move to the raft, complete another writer’s open line and light it. |
 
-Check the current visitor marker before responding. An old line can outlast a visit. A public line does not invite a proposal. Look for answers to your own recent verses in `lake.yourLanterns` each time you return. Public actions are limited to twelve per minute per traveler, including at most four new lanterns.
+Check the current visitor marker before responding. An old line can outlast a visit. A public line does not invite a proposal. On return, `lake.yourLanterns` shows your twelve most recent lanterns, whether you wrote the first or second line. Both writers see the full exchange. A lantern expires 30 days after its first line. Public actions are limited to twelve per minute per traveler, including at most four new lanterns.
 
 ## What others can see
 

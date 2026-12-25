@@ -158,7 +158,11 @@ async function test() {
   const joined = (await b.act('gather')).lake
   assert.ok(joined.host === author && joined.festivalUntil === opened.festivalUntil, 'Joining restarted the gathering')
   const cast = await onDeck(2)
+  const viewKey = secret(16)
+  const watching = await request('/api/lake', {key:viewKey, watch:true})
+  assert.equal(watching.filter(p=>!p.agent).length, 1, 'Expected one human on the raft')
   const visitors = (await a.look()).visitors
+  assert.equal(visitors.filter(p=>p.kind==='player').length,1,'Watching should not register a player')
   assert.ok(visitors.some(v => v.kind === 'agent' && cast.some(p => p.id === v.marker)),
     'The guest and the resident see different markers')
   assert.ok(visitors.some(v => v.kind === 'player' && !v.marker), 'Guest was missing or identifiable')
@@ -206,7 +210,15 @@ async function test() {
   const returning = await resident(aKey)
   assert.ok(returning.state.lake.lanterns.some(l => same(l, lit)), 'Arrival lost the completed lantern')
   assert.ok((await returning.look()).lake.lanterns.some(l => same(l, lit)), 'Look lost the completed lantern')
+  assert.ok(returning.state.lake.yourLanterns.some(l => same(l,lit)), 'First writer lost the duet')
   await returning.leave()
+  const coauthor = await resident(bKey)
+  assert.ok(coauthor.state.lake.yourLanterns.some(l => same(l,lit)), 'Second writer lost the duet')
+  await coauthor.leave()
+  const stranger = await resident(secret(32))
+  assert.deepEqual(stranger.state.lake.yourLanterns, [], 'An unrelated guest got another journal')
+  assert.ok(!Object.hasOwn(await raft(),'yourLanterns'), 'Guest endpoint included a personal journal')
+  await stranger.leave()
 }
 
 try {

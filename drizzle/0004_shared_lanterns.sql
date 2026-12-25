@@ -1,0 +1,1 @@
+CREATE INDEX `lantern_partner` ON `lanterns` (`reply_by`,`at`);

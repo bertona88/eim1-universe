@@ -29,6 +29,13 @@
       "when": 1798159803166,
       "tag": "0003_moon_raft",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798160488922,
+      "tag": "0004_shared_lanterns",
+      "breakpoints": true
     }
   ]
 }
