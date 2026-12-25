@@ -60,8 +60,8 @@ export default {async fetch(req,env){
   }
   if(!['GET','HEAD'].includes(req.method))return new Response(null,{status:405})
   if(url.pathname==='/source')return Response.redirect('https://github.com/bertona88/eim1-universe',302)
-  const alias=url.pathname.match(/^\/(agents|guide|story)(?:\/|\.html)$/)
-  if(alias||url.pathname==='/index.html'){
+  const alias=url.pathname.match(/^\/(agents|guide|story|blog(?:\/[a-z0-9-]+)?)(?:\/|\.html)$/)
+  if((alias && Array.isArray(FILES['/'+alias[1]]))||url.pathname==='/index.html'){
     url.pathname=alias?'/'+alias[1]:'/'
     return Response.redirect(url,301)
   }

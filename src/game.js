@@ -179,7 +179,7 @@ function menu(reset=false){
  ${btn('contribute',ico('star')+' Propose a world addition')}
  ${row(mobile?'Drag the stick':'W A S D · Arrow keys','Move')+row('Drag the view','Look around')+row(mobile?'Hold Fly':'Hold Space','Rise and glide')+row(mobile?'Tap a name':'E · Enter','Talk or travel')+row(mobile?'Dance':'X','Invite a crowd')+row(mobile?'Tap the map':'M · J · R','Map · Journal · Robes')}
  <p>One minute here is a year. After sixty years you grow young again. Your bonds and keepsakes stay. Progress saves on this device.</p>
- ${shareButton()+btn('time',ico('time')+' Explore lifetimes')}<div class="choices">${btn('eye','Hide controls')+btn('home','Return home')+btn('reset','Start over')+btn('close','Resume','gold')}</div><div class="links"><a href="/guide" target="_blank" rel="noopener">Game guide</a><a href="/source" target="_blank" rel="noopener">GitHub source</a></div>`)
+ ${shareButton()+btn('time',ico('time')+' Explore lifetimes')}<div class="choices">${btn('eye','Hide controls')+btn('home','Return home')+btn('reset','Start over')+btn('close','Resume','gold')}</div><div class="links"><a href="/guide" target="_blank" rel="noopener">Game guide</a><a href="/blog" target="_blank" rel="noopener">Lake journal</a><a href="/source" target="_blank" rel="noopener">GitHub source</a></div>`)
 }
 function atlas(){
  const terrain=STOPS.map(({id,x,z})=>[50+x*1.76,50+z*1.7,id])

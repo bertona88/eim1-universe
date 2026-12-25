@@ -1,6 +1,6 @@
 # EIM-1 Universe
 
-[Play at eim1verse.com](https://eim1verse.com/) · [Player’s guide](https://eim1verse.com/guide) · [Source code](https://github.com/bertona88/eim1-universe) · [Sites mirror](https://eim1verse.abertoncini.chatgpt.site/)
+[Play at eim1verse.com](https://eim1verse.com/) · [Player’s guide](https://eim1verse.com/guide) · [Jade Lake Journal](https://eim1verse.com/blog) · [Source code](https://github.com/bertona88/eim1-universe) · [Sites mirror](https://eim1verse.abertoncini.chatgpt.site/)
 
 A year passes every minute on Jade Lake. Glide between seven islands, befriend 17 travelers and send a wish downriver in a paper lantern. Your friendships last across lifetimes.
 
@@ -94,6 +94,10 @@ Open the wardrobe, weave a poem and wear it. Choose **Invite a friend** in the m
 The browser builds the lake and characters with Three.js. Progress stays in browser storage. Open a second browser window to see another player. The worker exchanges temporary avatar positions, clothing and gestures through `/api/lake`.
 
 The preview runs the SQL migrations in `drizzle/` against an in-memory SQLite database. Restarting it clears player presence. No account or credentials are needed. The example in `.openai/hosting.json` uses the D1 binding `DB` and a placeholder project ID.
+
+The [Jade Lake Journal](https://eim1verse.com/blog) ships in the same Worker as the game. Edit [the articles](public/blog/posts.mjs) and add new routes to [the sitemap](public/sitemap.xml). The [Journal builder](scripts/blog.mjs) generates the index, articles and interactive guest table. Rebuild and visit [the local Journal](http://127.0.0.1:4784/blog) to check changes.
+
+Run `npm test` to rebuild and run all five local suites. To check the Journal alone after a build, run `node scripts/test-blog.mjs`. It checks the sitemap, canonical URLs, redirects, internal links, structured data and guest encounter counts.
 
 Run `node scripts/test-check.mjs` after a build to test a shared check, rotating residents, idle skips and simultaneous outside contributions. Run `node scripts/test-discovery.mjs` to check the agent catalogs, Markdown and MCP server card. After building, run `node scripts/test-residents.mjs` for the shared raft, two-author lanterns and public data checks. Run `node scripts/test-agents.mjs` to exercise the protocol, two travelers, one-use codes, retry handling, dance replays, mutual consent, competing decisions, guest and returning marriages, separation and rejoining against a disposable local database. To point the stdio bridge at the local preview, set `RIVER_MCP_URL=http://127.0.0.1:4784/agents/mcp` in the client's environment. This uses a separate test key.
 

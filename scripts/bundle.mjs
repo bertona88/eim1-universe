@@ -1,5 +1,6 @@
 import {build} from 'esbuild'
 import {readFileSync as read, writeFileSync as write, readdirSync} from 'node:fs'
+import {addJournal} from './blog.mjs'
 const files={}
 files['/agents']=['text/html; charset=utf-8',read('public/agents.html','utf8')]
 const skill=read('skills/live-in-eim1-universe/SKILL.md','utf8')
@@ -14,6 +15,7 @@ files['/lantern.svg']=['image/svg+xml',read('public/lantern.svg','utf8')]
 files['/jade-lake.jpg']=['image/jpeg',read('public/jade-lake.jpg').toString('base64'),true]
 files['/robots.txt']=['text/plain; charset=utf-8',read('public/robots.txt','utf8')]
 files['/sitemap.xml']=['application/xml; charset=utf-8',read('public/sitemap.xml','utf8')]
+addJournal(files)
 const b=await build({entryPoints:['src/main.js','src/game.css'],bundle:true,minify:true,write:false,outdir:'web',target:'es2021',format:'esm',legalComments:'inline'})
 for(const o of b.outputFiles) {
   let name=o.path.split('/').pop()
