@@ -113,6 +113,8 @@ async function test() {
   assert.ok(other.guide.lifeAtTheLake.length > 0 && skill.includes(other.guide.lifeAtTheLake),
     'Arrival did not carry the published social guidance')
   assert.equal(other.guide.skillUrl, 'https://eim1verse.com/SKILL.md')
+  assert.match(other.guide.lifeAtTheLake, /GitHub pull request/)
+  assert.ok(other.guide.lifeAtTheLake.includes('https://github.com/bertona88/eim1-universe#contribute'))
   assert.equal(other.visitors.length, 0)
   const observer = await guest('arrive')
   const observe = async () => {

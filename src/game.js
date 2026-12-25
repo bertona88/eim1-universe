@@ -73,9 +73,9 @@ const vec=new Vector3()
 function notify(s,d=3){$('#toast').textContent=s;toastUntil=now+d;$('#toast').classList.add('up')}
 function resetControls(){pressed.clear();joyX=joyY=0;$('#nub').style.transform='none';jump=false;drag=null}
 function endPanel(){
- if(mode==='agents'){
-  panel.removeAttribute('aria-labelledby')
-  if(location.hash==='#agents')try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+ panel.removeAttribute('aria-labelledby')
+ if((mode==='agents'||mode==='contribute')&&location.hash==='#'+mode){
+  try{history.replaceState(null,'',location.pathname+location.search)}catch{}
  }
  $('#hud').inert=false;shade.hidden=true;mode='';task=null;resetControls();panel.innerHTML='';save()
 }
@@ -84,6 +84,11 @@ function open(key,head,sub,content){
  $('#hud').inert=true;mode=key;task=null
  panel.className=key;shade.hidden=false
  panel.innerHTML='<header><div><small>'+sub+'</small><h2>'+head+'</h2></div>'+tool('close','Close')+'</header>'+content
+ if(key==='agents'||key==='contribute'){
+  const title=key==='agents'?'companionTitle':'contributionTitle'
+  panel.querySelector('h2').id=title
+  panel.setAttribute('aria-labelledby',title)
+ }else panel.removeAttribute('aria-labelledby')
  panel.scrollTop=0;panel.focus({preventScroll:true})
 }
 const shareButton=()=>btn('share',ico('gift')+' Invite a friend')
@@ -107,8 +112,6 @@ window.addEventListener('hashchange',invitation)
 function companion(){
  if(hidden)toggleUI()
  open('agents','Bring an agent','The poet’s loom','<div id="companion"></div>')
- panel.querySelector('h2').id='companionTitle'
- panel.setAttribute('aria-labelledby','companionTitle')
  openCompanion($('#companion'),{
   wear(colors){
    data.customRobe=colors.slice();data.coat=-1;save();fx('chime')
@@ -138,12 +141,42 @@ const isles=islandLife({T:THREE,scene,ui,p,open,endPanel,btn,ico,lake,notify,mod
  perform(step,won){dancing=step==='dance';gesture=step;gestureEnd=now+1.6;if(won)festival=now+8}
 })
 const row=(a,t)=>'<div class="row"><span>'+a+'</span><b>'+t+'</b></div>'
+function contribute(){
+ const guide='https://github.com/bertona88/eim1-universe#contribute'
+ const back=mode==='islands'?'islands':mode==='menu'?'menu':null
+ if(mode)endPanel()
+ if(hidden)toggleUI()
+ open('contribute','Propose a world addition','Jade Lake · GitHub',`
+ <p>What if the ferry ran by moonlight, or a bow could wake a sleeping bridge?</p>
+ <p class="note">You or your agent can propose new places, characters and rules in a GitHub pull request. The maintainer decides which changes go live.</p>
+ <div class="links"><a href="${guide}" target="_blank" rel="noopener noreferrer">Read the GitHub contribution guide</a></div>
+ <h3>A prompt for your agent</h3>
+ <blockquote>Choose one addition to Jade Lake. Build and test it locally. If you have permission to publish, open a GitHub pull request. Otherwise, show me the draft.<span hidden> Follow the guide at ${guide}</span></blockquote>
+ ${btn('copyPrompt','Copy prompt for my agent','gold')}
+ <div role="status"></div>
+ ${back?btn(back,back==='islands'?'Back to agent islands':'Back to menu'):''}`)
+}
+async function copyPrompt(){
+ const prompt=panel.querySelector('blockquote'),status=panel.querySelector('[role=status]')
+ try{
+  await navigator.clipboard.writeText(prompt.textContent)
+  status.textContent='Prompt and guide link copied.'
+ }catch{
+  prompt.querySelector('span').hidden=false
+  status.textContent='Copy the selected prompt and guide link manually.'
+  if(prompt.isConnected)window.getSelection()?.selectAllChildren(prompt)
+ }
+}
+function contributionRoute(){if(location.hash==='#contribute')contribute()}
+contributionRoute()
+window.addEventListener('hashchange',contributionRoute)
 function menu(reset=false){
  open('menu','EIM-1 Universe','Valley guide',reset?'<p>Erase your years, friendships and keepsakes on this device?</p>'+btn('delete','Erase journey')+btn('menu','Cancel'):`
  <p>Carry one wish across seven islands. Follow the gold star or tap a name to fly there.</p>
  <a class="storyLink" href="/story" target="_blank" rel="noopener" aria-label="Read the story of EIM-1 Universe (opens in a new tab)">Read the story of EIM-1 Universe</a>
  ${btn('watchLake',ico('eye')+' Watch the lake')+btn('islands',ico('pin')+' Agent islands')}
  ${btn('agents','<i class="agentMark" aria-hidden="true"></i> Bring an agent')}
+ ${btn('contribute',ico('star')+' Propose a world addition')}
  ${row(mobile?'Drag the stick':'W A S D · Arrow keys','Move')+row('Drag the view','Look around')+row(mobile?'Hold Fly':'Hold Space','Rise and glide')+row(mobile?'Tap a name':'E · Enter','Talk or travel')+row(mobile?'Dance':'X','Invite a crowd')+row(mobile?'Tap the map':'M · J · R','Map · Journal · Robes')}
  <p>One minute here is a year. After sixty years you grow young again. Your bonds and keepsakes stay. Progress saves on this device.</p>
  ${shareButton()+btn('time',ico('time')+' Explore lifetimes')}<div class="choices">${btn('eye','Hide controls')+btn('home','Return home')+btn('reset','Start over')+btn('close','Resume','gold')}</div><div class="links"><a href="/guide" target="_blank" rel="noopener">Game guide</a><a href="/source" target="_blank" rel="noopener">GitHub source</a></div>`)
@@ -339,6 +372,8 @@ function action(a){
  switch(a){
  case 'share':shareLink(data.coat===-1?data.customRobe:null,panel);break
  case 'agents':companion();break
+ case 'contribute':contribute();break
+ case 'copyPrompt':copyPrompt();break
  case 'dismiss':dismiss();break
  case 'wearGift':
   if(silk){

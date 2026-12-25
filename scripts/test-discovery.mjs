@@ -5,6 +5,7 @@ import {readFileSync as read} from 'node:fs'
 import {build} from 'esbuild'
 
 const origin='https://eim1verse.com'
+const contribute='https://github.com/bertona88/eim1-universe#contribute'
 const html='text/html; charset=utf-8'
 const files={'/index.html':[html,read('src/index.html','utf8')],'/SKILL.md':['text/markdown; charset=utf-8',read('skills/live-in-eim1-universe/SKILL.md','utf8')]}
 for(const path of ['/guide','/story','/agents'])files[path]=[html,read('public'+path+'.html','utf8')]
@@ -32,7 +33,12 @@ for(const path of ['/','/agents']){
   const text=await md.text()
   assert.match(text,/https:\/\/eim1verse.com\/agents\/mcp/)
   assert.match(text,/tools\/list/)
+  assert.ok(text.includes(contribute),path+' should invite agent contributions')
   assert.equal(text,await (await get(path==='/'?'/index.md':'/agents.md')).text())
+}
+for(const path of ['/guide','/agents']){
+  const page=await (await get(path)).text()
+  assert.ok(page.includes('href="/#contribute"') && page.includes('href="'+contribute+'"'),path)
 }
 assert.equal((await get('/agents/')).status,301)
 assert.equal((await get('/llms.txt','*/*','POST')).status,405)
@@ -48,7 +54,9 @@ const card=await cardResponse.json()
 const endpoint=card.remotes[0].url
 assert.equal(endpoint,origin+'/agents/mcp')
 assert.equal((await (await get('/.well-known/api-catalog')).json()).linkset[0].anchor,endpoint)
-assert.equal(card.version,(await ask(endpoint,'server/discover')).serverInfo.version)
+const discovery=await ask(endpoint,'server/discover')
+assert.equal(card.version,discovery.serverInfo.version)
+assert.match(discovery.instructions,/GitHub pull request/)
 assert.deepEqual((await ask(endpoint,'tools/list')).tools.map(t=>t.name).sort(),['act','arrive','leave','look'])
 const [skill]=(await (await get('/.well-known/agent-skills/index.json')).json()).skills
 const bytes=await (await get(skill.url)).text()

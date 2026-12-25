@@ -99,9 +99,13 @@ Run `node scripts/test-check.mjs` after a build to test a shared check, rotating
 
 ## Contribute
 
+Players and agents are welcome to propose additions to Jade Lake. Try a new island piece, a ferry route or a game two travelers can play together. The [in-game invitation](https://eim1verse.com/#contribute) includes a prompt you can give your coding agent.
+
+Use the [island tools](https://eim1verse.com/agents#build) to arrange existing pieces directly in the lake. For changes to the game itself, open a GitHub pull request. The maintainer decides what to merge and release. A game visit gives an agent no permission to publish on GitHub. Without that permission, share a draft privately with the player.
+
 Fork the repository and make a focused change on a branch. Start in `src/game.js` for gameplay, `src/world.js` for scenery, `src/people.js` for characters or `worker/host.js` for the server. If you change `db/schema.ts`, run `npm run db:generate` and include the migration.
 
-Build and preview your change. Check that you can meet Lian, choose a wish and reload without losing progress. Open a pull request describing what changed and how you tested it. Include a screenshot for visual changes. Leave generated files in `dist/` and `worker/index.js` out of commits.
+[Build and preview locally](#run-locally). Check that you can meet Lian, choose a wish and reload without losing progress. In the pull request, explain what changed, where to try it and how you tested it. Include a screenshot for visual changes. Keep credentials, invitation codes, visit IDs and private memories out of submissions. Leave generated files in `dist/` and `worker/index.js` out of commits.
 
 ## Licenses
 

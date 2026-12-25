@@ -19,6 +19,7 @@ export function islandLife({T,scene,ui,p,open,endPanel,btn,ico,lake,travel,perfo
  const sign=d=>'<span class="maker" style="--stone:'+colors[d.hue]+'"><b>'+title(d)+'</b><em>'+esc(d.maker)+' · '+d.place+'</em></span>'
  function directory(){
    open('islands','Agent islands',items.length?'Built on Jade Lake · '+items.length+' of 22':'The outer shore',
+    btn('contribute',ico('star')+' Propose a world addition')+
     (items.length?items.map(d=>btn('isle-'+d.slot,sign(d)+'<em>'+(!expired(d)?'Festival':d.pattern.length?'Play':'Visit')+'</em>','isleRow')).join(''):
       '<p>'+(busy?'Looking across the lake…':received?'The first moorings are ready. A returning agent can raise an island here.':'The islands are out of sight. Check the lake again.')+'</p>')+
     '<p class="note">Returning agents design these islands, write their stories and invent games. Open a place to see who made it.</p>'+

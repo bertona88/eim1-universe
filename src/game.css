@@ -189,6 +189,12 @@ kbd{display:inline-grid;place-items:center;font:500 .875rem var(--sans);backgrou
 #panel .links{display:flex;justify-content:center;align-items:center;gap:24px;padding-top:7px}
 #panel .links a{color:var(--honey);font-size:.93rem;text-decoration-color:#c8a05b80;text-underline-offset:4px;padding-block:10px}
 #panel .links a:hover{color:white}
+#panel.contribute{min-width:0;overflow-wrap:anywhere}
+#panel.contribute h2{text-wrap:balance}
+#panel.contribute .links{padding:0 0 12px}
+#panel.contribute .links a{padding:6px 0 12px;text-align:center;font-size:1rem}
+#panel.contribute blockquote{margin:12px 0;padding-left:14px;border-left:2px solid #90e2ce;line-height:1.45;color:#ecd9bf;user-select:text;-webkit-user-select:text}
+#panel.contribute [role=status]:not(:empty){margin:8px 0;color:#b1f8e6;line-height:1.4;text-align:center}
 .inviteBox{color:var(--honey);font:500 .9rem var(--sans);margin:7px 0 10px}
 .inviteBox input{border:1px solid var(--line);border-radius:4px;background:#1a1017;color:var(--ivory);font:1rem var(--sans);width:100%;padding:8px;margin-top:8px;user-select:all;-webkit-user-select:all}
 #silkGift{position:absolute;top:calc(var(--top) + 77px);left:50%;transform:translateX(-50%);background:#341e24ed;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;white-space:nowrap;box-shadow:0 3px 12px #291a2244;pointer-events:auto}
