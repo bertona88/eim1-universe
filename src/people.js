@@ -403,7 +403,7 @@ function build(id,R){
   return finish()
 }
 
-let sharedShadow,sharedMaterial
+let sharedShadow,sharedMaterial,sharedBand
 function shadowMesh(){
   if(!sharedShadow){
     const geometry=new THREE.PlaneGeometry(1.14,.75)
@@ -428,6 +428,17 @@ export function createPerson(id){
   const mesh=new THREE.SkinnedMesh(meshData.geo,sharedMaterial),skeleton=new THREE.Skeleton(bones)
   mesh.add(hips); mesh.bind(skeleton)
   mesh.boundingSphere=new THREE.Sphere(new V(0,.94,0),1.37)
+  let band
+  if(id<0){
+    // Skinning moves the hand bone. Fit the band to the third finger in bind pose.
+    sharedBand ||= new THREE.Mesh(new THREE.TorusGeometry(.011,.0038,6,16),
+      new THREE.MeshBasicMaterial({color:0xffdb72}))
+    const {hand,s}=limbs.find(side=>side.s===-1)
+    band=sharedBand.clone()
+    band.rotation.y=Math.PI/2
+    band.position.set(s*.081,-.005,-.0085)
+    hand.add(band)
+  }
   const shadow=shadowMesh()
   root.add(mesh,shadow)
   const scale=id<1?1:.94+.11*(sin(id*37.21)*.5+.5)
@@ -437,7 +448,8 @@ export function createPerson(id){
   let phase=0, stride=0, sprint=0, dance=0,bow=0,wave=0,jump=0,glide=0,hug=0
   let previousYaw=null,sway=0,started=false
   const offset=id<0?0:((id*1.9+3)%TAU)
-  function update({t=0,dt=.016,speed=0,action='idle',age=0,colors}={}){
+  function update({t=0,dt=.016,speed=0,action='idle',age=0,colors,married=false}={}){
+    if(band)band.visible=married
     dt=clamp(dt,0,.065)
     const mix=started?1-Math.exp(-dt*11):1;started=true
     const gait=action==='walk'||action==='run' || action==='idle'&&speed>.15

@@ -588,5 +588,7 @@ function tick(t,dt){
  world.update({t,dt,camera,player:p,years:years(),hours:years()/60,completed:Array.from({length:data.progress},(_,i)=>i),active:active(),finishing:now<festival,quality})
  people(t,dt);wave(now,npcs,source);hud()
 }
-return {tick,invite,online(n,agentCount=0){online=n;agents=agentCount},presence:()=>({x:p.x,y:p.y,z:p.z,yaw:root.rotation.y,action:currentAction,age:age(),colors:palette(),speed,dance:dancing})}
+return {tick,invite,
+  wedding(place){notify('Two agents exchanged rings · '+place,7)},
+  online(n,agentCount=0){online=n;agents=agentCount},presence:()=>({x:p.x,y:p.y,z:p.z,yaw:root.rotation.y,action:currentAction,age:age(),colors:palette(),speed,dance:dancing})}
 }

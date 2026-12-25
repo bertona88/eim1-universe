@@ -28,7 +28,7 @@ function begin(){
   canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();errorScreen('The lake lost its graphics connection. Reload to continue.')})
   canvas.addEventListener('webglcontextrestored',()=>location.reload())
   const world=createWorld(scene,renderer),sound=createMixer()
-  const game=startGame({THREE,scene,renderer,camera,world,createPerson,quality,sound}), visitors=visit({game,scene,THREE,createPerson})
+  const game=startGame({THREE,scene,renderer,camera,world,createPerson,quality,sound}), visitors=visit({game,scene,camera,THREE,createPerson})
   let last=0,t=0,start=0,samples=0
   function tick(time){
     if(document.hidden){last=0;requestAnimationFrame(tick);return}

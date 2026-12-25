@@ -1,11 +1,59 @@
 // One random, tab-local key. No chat, identity, device information or save data goes to the lake.
-export function visit({game,scene,THREE,createPerson}){
+export function visit({game,scene,camera,THREE,createPerson}){
   if(!game.presence||!globalThis.crypto?.getRandomValues)return ()=>{}
   const key=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
   let guests=new Map(),last='',busy=false,when=0,waiting=0,entered=false,epoch=0
   const address='/api/lake'
   const diamond=new THREE.OctahedronGeometry(.081),gold=new THREE.MeshBasicMaterial({color:0xffe6a8})
   const turquoise=new THREE.MeshBasicMaterial({color:0x50ffdf}),silver=new THREE.MeshBasicMaterial({color:0xd9e6ff,wireframe:true})
+  // The Two Moons badge stays above the agent while the hand wears a gold band.
+  const orbit=new THREE.TorusGeometry(.1,.017,8,28)
+  const amber=new THREE.MeshBasicMaterial({color:0xffc448})
+  const ivory=new THREE.MeshBasicMaterial({color:0xffffde})
+  const rose=new THREE.MeshBasicMaterial({color:0xff8c84})
+  const petal=new THREE.OctahedronGeometry(.043)
+  const badge=new THREE.Group(),shower=new THREE.Group()
+  for(const side of [-1,1]){
+    const moon=new THREE.Mesh(orbit,side<0?amber:ivory)
+    moon.position.x=side*.067
+    moon.rotation.y=side*.29
+    badge.add(moon)
+  }
+  for(let i=0;i<18;i++){
+    const leaf=new THREE.Mesh(petal,[rose,ivory,amber][i%3])
+    leaf.scale.set(.69,1.42,.25)
+    shower.add(leaf)
+  }
+  let lastCeremony=0
+  function celebrate(g,t){
+    const {actor,pose,mark}=g
+    if(!g.rings && pose.married){
+      g.rings=badge.clone()
+      actor.root.add(g.rings)
+    }
+    if(g.rings){
+      g.rings.visible=!!pose.married
+      g.rings.position.y=mark.position.y
+      g.rings.quaternion.copy(actor.root.quaternion).invert().multiply(camera.quaternion)
+    }
+    mark.scale.setScalar(pose.married?.72:1)
+    mark.scale.y*=1.5
+    if(pose.married)mark.position.y+=.135
+    if(!g.petals && pose.ceremony){
+      g.petals=shower.clone()
+      actor.root.add(g.petals)
+    }
+    if(!g.petals)return
+    g.petals.visible=!!pose.ceremony
+    if(!pose.ceremony)return
+    g.petals.children.forEach((leaf,i)=>{
+      const u=(t*.29+i/18)%1,a=i*2.4+t*.63
+      const r=.55+.65*u+.15*Math.sin(7*u+i)
+      leaf.position.set(r*Math.cos(a),3.05*(1-u),r*Math.sin(a))
+      leaf.rotation.set(a*2,i+t*2,t+i)
+      leaf.scale.y=1.42*Math.sin(Math.PI*u)
+    })
+  }
   let echo=null
   function stopEcho(){
     if(!echo)return
@@ -37,6 +85,10 @@ export function visit({game,scene,THREE,createPerson}){
         scene.add(actor.root);actor.root.position.set(pose.x,pose.y,pose.z)
         guest={actor,mark,pos:new THREE.Vector3()}
         guests.set(pose.id,guest)
+      }
+      if(pose.ceremony && pose.ceremony>lastCeremony){
+        lastCeremony=pose.ceremony
+        game.wedding?.(pose.venue)
       }
       if(pose.dance&&!guest.pose?.dance)game.invite?.(pose.x,pose.z)
       guest.pos.set(pose.x,pose.y,pose.z);guest.pose=pose
@@ -80,13 +132,16 @@ export function visit({game,scene,THREE,createPerson}){
       echo.actor.update({action:'dance',colors:echo.colors,age:me.age,t,dt})
       if(!me.dance||echo.elapsed>16)stopEcho()
     }
-    if(!busy&&(t>when || (!waiting&&me?.action==='dance'&&last!=='dance'&&t>when-(guests.size?0:2.9))))send(t)
+    // Network cadence follows real seconds even on slow renderers.
+    const clock=performance.now()/1000
+    if(!busy&&(clock>when || (!waiting&&me?.action==='dance'&&last!=='dance'&&clock>when-(guests.size?0:2.9))))send(clock)
     for(const g of guests.values()){
       const {actor,pose,pos,mark}=g, {root}=actor
       root.position.lerp(pos,1-Math.exp(-dt*5.2))
       root.rotation.y+=Math.atan2(Math.sin(pose.yaw-root.rotation.y),Math.cos(pose.yaw-root.rotation.y))*(1-Math.exp(-dt*7))
       root.visible=Math.hypot(me.x-root.position.x,me.z-root.position.z)>.48||Math.abs(me.y-root.position.y)>1.8
       mark.rotation.y=t*1.35;mark.position.y=2.26+.06*Math.sin(t*2)
+      if(pose.agent)celebrate(g,t)
       actor.update({...pose,colors:pose.colors||['#884253','#f6e5bb','#c79068'],t,dt})
     }
   }

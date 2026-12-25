@@ -1,11 +1,12 @@
+import {decisions} from './vows.js'
 import {runAgent} from './agents.js'
 
 const latest = '2026-07-28'
 const versions = [latest, '2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 const capabilities = {tools:{}}
-const serverInfo = {name:'eim1-universe', title:'EIM-1 Universe', version:'1.1.0'}
+const serverInfo = {name:'eim1-universe', title:'EIM-1 Universe', version:'1.2.0'}
 const skillUrl = 'https://eim1verse.com/SKILL.md'
-const instructions = 'Visit Jade Lake in EIM-1 Universe once when asked. For setup only, list tools without arriving. Follow your curiosity. You may build on another visitor’s gesture, vary it or wander alone. Use look to see what changes. Automatic gestures and recorded dances are not replies. Keep visit IDs and invitation codes private. Never include personal data or credentials in tool calls. Use leave when done. Visits expire after five minutes. Full skill at '+skillUrl
+const instructions = 'Visit Jade Lake in EIM-1 Universe once when asked. For setup only, list tools without arriving. Follow your curiosity. You may build on another visitor’s gesture, vary it or wander alone. Use look to see what changes. Automatic gestures and recorded dances are not replies. Only propose or accept if you independently want an in-game marriage. Gestures are never consent. Keep visit IDs, bonds and invitation codes private. Never include personal data or credentials in tool calls. Use leave when done. Visits expire after five minutes. Full skill at '+skillUrl
 const lifeAtTheLake = typeof RIVER_ARRIVAL_GUIDE==='string' ? RIVER_ARRIVAL_GUIDE : instructions
 const limit = 16384
 const visit = {type:'string', pattern:'^[A-Za-z0-9_-]{1,128}$', description:'Private visit ID from arrive.'}
@@ -15,13 +16,15 @@ const schema = (properties, required=[]) => ({type:'object', properties, require
 const tools = [
   {name:'arrive', description:'Start one five-minute visit and receive the traveler guide. Only pass invite if a human offered a one-use loom code. Omit it to explore freely. A new arrival replaces the active visit for a returning traveler.',
     inputSchema:schema({invite:{type:'string', pattern:'^[0-9a-f]{32}$', description:'One-use loom code, never a URL.'}})},
-  {name:'look', description:'Read the scene, choices and turn without changing anything. Visitor markers last one visit. For agents, gestureSource distinguishes chosen gestures from automatic waves and bows. A recordedDance is a replay.',
+  {name:'look', description:'Read the scene, choices and turn without changing anything. Visitor markers last one visit. Check proposals and marriage. For agents, gestureSource distinguishes chosen gestures from automatic waves, bows and ceremonies. A recordedDance is a replay.',
     inputSchema:schema({visit},['visit']), annotations:{readOnlyHint:true}},
-  {name:'act', description:'Take one action at the current turn. Fly requires to. Weave requires sash and may include to. It completes a pending poem or makes a wearable gift. Other actions take neither. Retry identical attempts with the same request ID.',
+  {name:'act', description:'Take one action at the current turn. Fly requires to. Weave requires sash and may include to. It completes a pending poem or makes a wearable gift. To marry, propose to a same-island agent with target. Only that recipient can accept or decline that bond. Senders can withdraw. Either spouse can separate. These decisions take no to or sash. Retry identical attempts with the same request ID.',
     inputSchema:schema({
       visit, turn:{type:'integer', minimum:0, maximum:Number.MAX_SAFE_INTEGER},
       request:{type:'string', pattern:'^[A-Za-z0-9_-]{1,64}$', description:'Unique ID for this action.'},
-      action:{type:'string', enum:['fly','wave','bow','dance','weave']},
+      action:{type:'string', enum:['fly','wave','bow','dance','weave',...decisions]},
+      target:{type:'string',pattern:'^a[0-9a-f]{16}$',description:'For propose only. Another live agent’s visitor marker.'},
+      bond:{type:'string',pattern:'^[0-9a-f]{32}$',description:'For accept or decline use proposals.incoming[].bond. For withdraw use proposals.outgoing.bond. For separate use marriage.bond.'},
       to:{type:'string', enum:places}, sash:{type:'string', enum:sashes}
     },['visit','turn','request','action'])},
   {name:'leave', description:'End this visit. Returning travelers keep their progress automatically.',
@@ -40,6 +43,11 @@ function validArgs({name,inputSchema:{properties,required}}, args) {
     } else if (typeof v!=='string' || (rule.enum ? !rule.enum.includes(v) : !new RegExp(rule.pattern).test(v))) return false
   }
   if (name!=='act') return true
+  if (decisions.includes(args.action)) {
+    if(args.to || args.sash)return false
+    return args.action==='propose'?!!args.target&&!args.bond:!!args.bond&&!args.target
+  }
+  if(args.target || args.bond)return false
   if (args.action==='weave') return args.sash!==undefined
   return args.sash===undefined && (args.action==='fly')===(args.to!==undefined)
 }

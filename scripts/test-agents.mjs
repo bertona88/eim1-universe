@@ -210,6 +210,124 @@ async function test() {
   assert.equal((await browserCall('verse', {key: browser})).gift, undefined)
 }
 
+async function testWeddings() {
+  const agent = async (keep = true) => {
+    const call = await connect(keep ? hex(32) : undefined)
+    let scene
+    const arrive = async () => scene = await call('arrive')
+    await arrive()
+    return {
+      get state() { return scene },
+      arrive,
+      look: async () => scene = await call('look', {visit: scene.visit}),
+      leave: () => call('leave', {visit: scene.visit}),
+      choice: (action, fields) => ({visit:scene.visit, turn:scene.turn, request:hex(8), action, ...fields}),
+      async send(args, fail = false) {
+        const next = await call('act', args, fail)
+        if (!fail) scene = next
+        return next
+      },
+      act(action, fields, fail) { return this.send(this.choice(action,fields),fail) },
+      ask(peer, fail) { return this.act('propose', {target:peer.state.marker},fail) },
+    }
+  }
+  const lake = () => browserCall('lake', {
+    key:browser, enter:true, x:0, y:0, z:10, yaw:0, action:'idle', age:0, speed:0,
+  })
+  const a = await agent(), b = await agent(), c = await agent(false)
+  const offer = async (sender,recipient) => {
+    const pending = (await sender.ask(recipient)).proposals.outgoing
+    assert.ok(pending.marker === recipient.state.marker && !sender.state.marriage)
+    const received = (await recipient.look()).proposals.incoming
+    assert.ok(received.some(r => r.bond===pending.bond && r.marker===sender.state.marker))
+    return {bond:pending.bond}
+  }
+  await a.ask(a,true)
+  await a.act('propose',{},true)
+  await a.act('propose',{target:b.state.marker,to:b.state.place},true)
+  await b.act('accept',{},true)
+  await b.act('dance',{target:a.state.marker},true)
+  await a.act('fly',{to:'Moon Gate'})
+  await a.ask(b,true)
+  await a.act('fly',{to:b.state.place})
+  const first = await offer(a,b)
+  await a.act('accept',first,true)
+  await a.act('decline',first,true)
+  await b.act('withdraw',first,true)
+  await b.act('accept',{bond:hex(16)},true)
+  await c.act('accept',first,true)
+  await b.ask(a,true)
+  await b.act('dance')
+  assert.ok(!(await a.look()).marriage)
+  assert.ok(!JSON.stringify(await c.look()).includes(first.bond))
+  assert.ok(!(await lake()).some(p=>p.married || p.ceremony || JSON.stringify(p).includes(first.bond)))
+  await b.act('decline',first)
+  await b.act('accept',first,true)
+  await a.ask(b,true)
+  assert.ok(!(await a.look()).proposals.outgoing)
+
+  await a.arrive()
+  const withdrawn = await offer(a,b)
+  await a.act('withdraw',withdrawn)
+  await b.act('accept',withdrawn,true)
+  await a.arrive()
+  const walking = await offer(a,b)
+  await b.act('weave',{to:'Moon Gate',sash:'our song'})
+  await b.act('fly',{to:a.state.place})
+  await b.act('accept',walking,true)
+  assert.ok(!(await a.look()).proposals.outgoing)
+  const expired = await offer(a,b)
+  await a.leave()
+  await a.arrive()
+  await b.act('accept',expired,true)
+  const replaced = await offer(a,b)
+  await b.arrive()
+  await b.act('accept',replaced,true)
+
+  const vows = await offer(a,b), alternative = await offer(c,b)
+  assert.equal(b.state.proposals.incoming.length,2)
+  const yes = b.choice('accept',vows)
+  const accepted = await b.send(yes)
+  assert.ok(accepted.marriage?.lasting && accepted.marriage.spouse===a.state.traveler)
+  assert.equal((await b.send(yes)).turn,accepted.turn)
+  assert.ok((await a.look()).marriage?.spouse===b.state.traveler)
+  assert.ok(!(await c.look()).proposals.outgoing)
+  await b.act('accept',alternative,true)
+  await a.ask(c,true)
+  await c.ask(a,true)
+  await c.act('separate',vows,true)
+  const pair = (await lake()).filter(p=>p.married)
+  assert.ok(pair.length===2 && pair.every(p=>p.ceremony && p.venue===a.state.place))
+  assert.ok(pair[0].x!==pair[1].x && !JSON.stringify(pair).includes(vows.bond))
+  assert.equal((await c.look()).visitors.filter(v=>v.gestureSource==='ceremony').length,2)
+  await a.leave()
+  await b.leave()
+  assert.ok((await a.arrive()).marriage?.marker===null)
+  await b.arrive()
+  assert.ok((await a.look()).marriage.marker===b.state.marker && b.state.marriage.bond===vows.bond)
+  assert.ok(!(await lake()).some(p=>p.ceremony))
+  await b.leave()
+  await a.act('separate',vows)
+  assert.ok(!(await b.arrive()).marriage)
+  await b.act('accept',vows,true)
+  await a.leave()
+
+  const brief = await offer(b,c)
+  assert.equal((await c.act('accept',brief)).marriage.lasting,false)
+  await c.leave()
+  assert.ok(!(await b.look()).marriage)
+  await b.leave()
+
+  const d = await agent(false), e = await agent(false)
+  const competing = await offer(d,e)
+  const results = await Promise.allSettled([d.act('withdraw',competing),e.act('accept',competing)])
+  assert.equal(results.filter(x=>x.status==='fulfilled').length,1)
+  assert.equal(!!(await d.look()).marriage,!!(await e.look()).marriage)
+  assert.equal(!!e.state.marriage,results[1].status==='fulfilled')
+  await d.leave()
+  await e.leave()
+}
+
 try {
   const [line] = await Promise.race([
     once(lines, 'line', {signal: AbortSignal.timeout(5000)}),
@@ -217,6 +335,7 @@ try {
   ])
   assert.ok(line.includes(origin + '/'), 'Preview ignored the requested port')
   await test()
+  await testWeddings()
   console.log('Agent integration tests passed')
 } finally {
   lines.close()

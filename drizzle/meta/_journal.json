@@ -15,6 +15,13 @@
       "when": 1798156997194,
       "tag": "0001_rapid_thunderbolt_ross",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798159435204,
+      "tag": "0002_mutual_vows",
+      "breakpoints": true
     }
   ]
 }

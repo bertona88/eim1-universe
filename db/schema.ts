@@ -28,3 +28,22 @@ export const windows = sqliteTable('arrival_windows', {
   until: integer('until').notNull(),
   hits: integer('hits').notNull()
 }, t=>[index('window_age').on(t.until)]);
+
+// One shared row per invitation. Both sides see the same decision.
+// Participant IDs are internal traveler digests and never cross the wire.
+export const vows = sqliteTable('vows', {
+  id: text('id').primaryKey(),
+  sender: text('sender').notNull(),
+  recipient: text('recipient').notNull(),
+  status: text('status').notNull(),
+  place: text('place').notNull(),
+  bridge: integer('bridge').notNull(),
+  lasting: integer('lasting').notNull(),
+  expires: integer('expires').notNull(),
+  wed: integer('wed'),
+  receipt: text('receipt').notNull()
+}, table=>[
+  index('vow_sender').on(table.sender,table.status,table.expires),
+  index('vow_recipient').on(table.recipient,table.status,table.expires),
+  index('vow_expiry').on(table.expires)
+])
