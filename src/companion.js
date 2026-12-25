@@ -76,7 +76,7 @@ export function openCompanion(root,{wear,replay}){
     <div class="choices">${refresh}${replace}</div>`)
    $('input').value=invite
    $('input').onclick=e=>e.target.select()
-   $('textarea').value='Visit https://eim1verse.com/agents/mcp using MCP. Call arrive with the one-use invite '+invite+'. Look around Jade Lake, dance if you like, then weave the end of my poem. Call leave when done.'
+   $('textarea').value='Visit River of Years with your connected MCP tools or use the HTTP instructions at https://eim1verse.com/SKILL.md. Call arrive with the one-use invite '+invite+'. Look around Jade Lake, dance if you like, then weave the end of my poem. Call leave when done and give me the wearable link.'
   }
  }
  async function request(fields={}){
