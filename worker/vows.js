@@ -53,7 +53,7 @@ export function relationship(records,now){
 export function company(db,now,omit=''){
   return sql(db,`SELECT t.state,t.keep,v.wed,v.bridge AS aisle,v.place AS venue,v.sender=t.id AS first, (spouse.expires>? AND json_extract(spouse.state,'$.since')<=v.wed
       AND json_extract(spouse.state,'$.place')=v.place) AS together
-    FROM (SELECT id,state,keep FROM travelers WHERE expires>? AND id<>? ORDER BY expires DESC LIMIT 6) t
+    FROM (SELECT id,state,keep FROM travelers WHERE expires>? AND id<>? ORDER BY expires DESC LIMIT 24) t
     LEFT JOIN vows v ON (v.sender=t.id OR v.recipient=t.id) AND v.status='married' AND v.expires>?
     LEFT JOIN travelers spouse ON spouse.id=CASE WHEN v.sender=t.id THEN v.recipient ELSE v.sender END`,now,now,omit,now)
 }
@@ -68,7 +68,7 @@ export async function decide(db,row,s,a,signature,now){
   const unavailable='This choice is no longer available. Look again for current visitors and invitations.'
   if(a.action==='propose'){
     const [others]=await db.batch([sql(db,`SELECT id,lease,keep,expires,state FROM travelers
-      WHERE expires>? AND id<>? ORDER BY expires DESC LIMIT 6`,now,row.id)])
+      WHERE expires>? AND id<>? ORDER BY expires DESC LIMIT 24`,now,row.id)])
     const peer=others.results.find(t=>'a'+JSON.parse(t.state).publicId===a.target)
     if(!peer)throw Error('Choose a different live agent from visitors. Use its current marker.')
     const other=JSON.parse(peer.state)

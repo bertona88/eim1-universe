@@ -93,6 +93,7 @@ export function visit({game,scene,camera,THREE,createPerson}){
       if(pose.dance&&!guest.pose?.dance)game.invite?.(pose.x,pose.z)
       guest.pos.set(pose.x,pose.y,pose.z);guest.pose=pose
     }
+    game.cast(arr.filter(p=>p.agent))
     game.online?.(guests.size,arr.filter(p=>p.agent).length)
   }
   async function send(t){
@@ -100,7 +101,7 @@ export function visit({game,scene,camera,THREE,createPerson}){
     if(!p||busy)return
     const action=p.action||'idle'
     const token=epoch
-    const data={key,x:p.x,y:p.y,z:p.z,yaw:p.yaw,action,age:p.age??0,colors:p.colors??null,speed:p.speed??0,dance:p.dance||false,enter:!entered}
+    const data={key,watch:game.watching(),x:p.x,y:p.y,z:p.z,yaw:p.yaw,action,age:p.age??0,colors:p.colors??null,speed:p.speed??0,dance:p.dance||false,enter:!entered}
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6000)
     busy=true;last=action
     try {
@@ -116,6 +117,7 @@ export function visit({game,scene,camera,THREE,createPerson}){
       clearTimeout(timer);busy=false;when=token===epoch?t+(waiting||(guests.size?.57:3.5)):0
     }
   }
+  window.addEventListener('lake-view',()=>{epoch++;when=0})
   function leave(){
     epoch++;when=0;refresh([]);stopEcho()
     if((entered||busy)&&navigator.sendBeacon)navigator.sendBeacon(address,new Blob([JSON.stringify({key,exit:true})],{type:'application/json'}))
@@ -139,7 +141,7 @@ export function visit({game,scene,camera,THREE,createPerson}){
       const {actor,pose,pos,mark}=g, {root}=actor
       root.position.lerp(pos,1-Math.exp(-dt*5.2))
       root.rotation.y+=Math.atan2(Math.sin(pose.yaw-root.rotation.y),Math.cos(pose.yaw-root.rotation.y))*(1-Math.exp(-dt*7))
-      root.visible=Math.hypot(me.x-root.position.x,me.z-root.position.z)>.48||Math.abs(me.y-root.position.y)>1.8
+      root.visible=game.watching()||Math.hypot(me.x-root.position.x,me.z-root.position.z)>.48||Math.abs(me.y-root.position.y)>1.8
       mark.rotation.y=t*1.35;mark.position.y=2.26+.06*Math.sin(t*2)
       if(pose.agent)celebrate(g,t)
       actor.update({...pose,colors:pose.colors||['#884253','#f6e5bb','#c79068'],t,dt})

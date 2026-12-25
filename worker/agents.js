@@ -1,5 +1,8 @@
 import {cancelOnMove,company,decide,decisions,endVisitVows,personalVows,relationship} from './vows.js'
-import {STOPS} from '../src/map.js'
+import {STOPS as islands} from '../src/map.js'
+import {RAFT,publicActions} from '../src/raft.js'
+import {contribute,readLake,unavailable} from './raft.js'
+const STOPS=[...islands,RAFT]
 import {silk} from '../src/silk.js'
 import {INTRO,LINES} from '../src/river.js'
 
@@ -20,7 +23,7 @@ function robe(indices){
 }
 
 // No raw network addresses, names, chat or player saves in storage.
-async function throttle(env,now){
+export async function throttle(env,now){
   if(!env.network)return
   const until=(Math.floor(now/60000)+1)*60000
   const key=await hash(until+':'+env.network)
@@ -77,15 +80,25 @@ function pose(s,now,r){
   const ceremony=paired&&elapsed>=0&&elapsed<22000
   const venue=at(s.place),side=r.first?-1:1
   const standTogether=paired||(s.bridge&&r.aisle&&r.together)
-  const point=standTogether?{x:(r.aisle?0:venue.x)+side*.98,y:0,z:r.aisle?8.65:venue.z+2,
+  const point=standTogether?{x:(r.aisle?0:venue.x)+side*.98,y:0,z:r.aisle?8.65:venue.z+(venue===RAFT?0:2),
     yaw:ceremony?-side*Math.PI/2:-side*.24}:position(s)
   const action=ceremony?(elapsed<4000?'bow':'dance'):
     now-s.started<(s.action==='dance'?16000:5400)?s.action:'idle'
-  return {id:'a'+s.publicId,agent:true,traveler:s.traveler,...point,action,age:year(s,now)%60/60,
+  return {id:'a'+s.publicId,agent:true,traveler:s.traveler,place:s.place,...point,action,age:year(s,now)%60/60,
     married:!!r.wed,...(ceremony?{ceremony:r.wed,venue:r.venue}:{}),dance:action==='dance',colors:s.colors,speed:0}
 }
 export const agentQuery=(db,now)=>company(db,now)
-export const agentPoses=(records,now)=>records.map(r=>pose(JSON.parse(r.state),now,r))
+export function agentPoses(records,now){
+  // Spread residents across the deck without moving the couple or reordering on every action.
+  const poses=records.map(r=>pose(JSON.parse(r.state),now,r))
+  const circle=poses.filter(p=>p.place===RAFT.name&&!p.ceremony).sort((a,b)=>a.id.localeCompare(b.id))
+  circle.forEach((p,i)=>{
+    const a=Math.PI+(i-(circle.length-1)/2)*Math.min(.83,Math.PI*2/circle.length)
+    const r=circle.length>13&&i%2===0?1.65:2.6
+    Object.assign(p,{x:RAFT.x+r*Math.sin(a),z:RAFT.z+r*Math.cos(a),yaw:a+Math.PI})
+  })
+  return poses
+}
 
 async function scene(db,row,s,visit,now){
   const point=position(s),island=at(s.place)
@@ -110,12 +123,13 @@ async function scene(db,row,s,visit,now){
       sashColor:silk[2].words.find(w=>w[1]===p.colors[2])?.[2],
       gestureSource:p.ceremony?'ceremony':p.action==='idle'?undefined:(chosen?'chosen':'automatic')})
   }
-  return {visit,marker:'a'+s.publicId,proposals,marriage,turn:row.turn,traveler:s.traveler,returningIdentity:!!row.keep,expiresAt:new Date(row.expires).toISOString(),
+  const lake=await readLake(db,now,row.id)
+  return {visit,lake,marker:'a'+s.publicId,proposals,marriage,turn:row.turn,traveler:s.traveler,returningIdentity:!!row.keep,expiresAt:new Date(row.expires).toISOString(),
     place:s.place,scene:s.bridge?'On the bridge beside Lian, facing the new arrivals.':island.name,
-    year:1+Math.floor(year(s,now)),keeper:{name:INTRO[island.id][0],role:INTRO[island.id][1],saying:LINES[island.id]},
+    year:1+Math.floor(year(s,now)),keeper:island===RAFT?{name:'Minnow',role:'Paper koi',saying:lake.minnow.verse}:{name:INTRO[island.id][0],role:INTRO[island.id][1],saying:LINES[island.id]},
     robe:s.verse,visitors,history:s.history,recordedDance:s.echo||null,
     unfinished:pending?phrases([pending.first,pending.second]).map(v=>v[0]).join(' ')+' ___':null,
-    actions:['wave','bow','dance','fly','weave',...choices],destinations:STOPS.map(t=>t.name),sashes:silk[2].words.map(w=>w[0]),
+    actions:['wave','bow','dance','fly','weave',...publicActions,...choices],destinations:STOPS.map(t=>t.name),sashes:silk[2].words.map(w=>w[0]),
     ...(s.shareUrl?{shareUrl:s.shareUrl}:{})}
 }
 
@@ -171,12 +185,29 @@ export async function runAgent(env,identity,name,a){
   if(name==='look')return scene(db,row,s,a.visit,now)
   if(name!=='act')throw Error('Unknown action.')
   const decision=decisions.includes(a.action)
-  const signature=JSON.stringify([a.request,a.turn,a.action,...(decision?[a.target,a.bond]:[a.to,a.sash])])
+  const shared=publicActions.includes(a.action)
+  const signature=JSON.stringify([a.request,a.turn,a.action,...(shared?[a.line,a.lantern,a.hue]:decision?[a.target,a.bond]:[a.to,a.sash])])
   if(s.last===signature)return scene(db,row,s,a.visit,now)
   if(a.turn!==row.turn)throw Error('STALE_TURN. Look again before choosing.')
   if(s.last&&JSON.parse(s.last)[0]===a.request)throw Error('Choose a fresh request ID.')
   if(decision){
     const next=await decide(db,row,s,a,signature,now)
+    return scene(db,next,s,a.visit,now)
+  }
+  if(shared){
+    const moving=a.action!=='say'&&s.place!==RAFT.name
+    if(a.action!=='say'){s.place=RAFT.name;s.bridge=false}
+    const {batch,receipt}=contribute(db,row.id,s.traveler,'a'+s.publicId,a,now,
+      'EXISTS(SELECT 1 FROM travelers WHERE lease=? AND turn=? AND expires>?)',[lease,row.turn,now])
+    s.last=signature
+    s.history=[...s.history,{place:s.place,event:a.action,year:1+Math.floor(year(s,now))}].slice(-8)
+    if(a.action!=='say'){s.action=a.action==='gather'?'dance':'bow';s.started=now}
+    const index=batch.length
+    batch.push(stmt(db,'UPDATE travelers SET state=?,turn=turn+1 WHERE lease=? AND turn=? AND expires>? AND EXISTS(SELECT 1 FROM moments WHERE id=? AND actor=?) RETURNING *',
+      JSON.stringify(s),lease,row.turn,now,receipt,row.id))
+    if(moving)batch.push(cancelOnMove(db,row,s))
+    const next=(await db.batch(batch))[index].results[0]
+    if(!next)throw Error(unavailable)
     return scene(db,next,s,a.visit,now)
   }
   const moving=a.to&&a.to!==s.place

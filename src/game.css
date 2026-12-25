@@ -233,3 +233,55 @@ kbd{display:inline-grid;place-items:center;font:500 .875rem var(--sans);backgrou
  #ui #companion .choices button{padding-inline:6px;font-size:.94rem}
  #other:has(.agentCount){font-size:.78rem}
 }
+
+/* The camera can stay on the raft while a guest decides whether to participate. */
+#other{display:none}
+#ui #watchLake{font:500 1rem var(--type);min-height:44px;padding:7px 16px;border:1px solid #f3cf92a1;background:#202529df;color:var(--ivory);border-radius:25px;box-shadow:0 2px 6px #160e1a47}
+#watchLake svg{width:20px;color:var(--honey)}
+#ui #watchLake.onAir{background:#782e2aef}
+#ui #silkGift{top:calc(var(--top) + 108px)}
+#ui.watching #hud>:not(#broadcast,#toast){display:none}
+#broadcast{position:absolute;inset:0;background:linear-gradient(#1b1024a3,transparent 23%,transparent 61%,#1a111a9c 95%);color:var(--ivory)}
+.liveTop{position:absolute;top:var(--top);left:var(--safe);right:var(--safe);display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.liveTop h2{font:normal clamp(1.7rem,3.8vw,3rem)/1.07 var(--type);margin:.16em 0;letter-spacing:-.03em}
+#ui #liveCount,#ui #saying small{color:#ffe0a6;font-size:.81rem;letter-spacing:.13em}
+#ui #liveCount:before{content:'';display:inline-block;width:8px;height:8px;margin-right:10px;border-radius:50%;background:#ffbf75;box-shadow:0 0 9px #ff895c}
+#ui #broadcast button{background:#201820da;backdrop-filter:blur(8px);padding:10px 18px;font:1rem var(--type);min-height:46px;color:var(--ivory);border:1px solid #f6d8a488;border-radius:28px;box-shadow:0 3px 13px #17111944}
+#ui #broadcast [data-a=goDance]{color:#fff7de;background:#943e30;border-color:#ffc690}
+#ui #broadcast button:hover{background:#71332c}
+.liveFoot{position:absolute;bottom:var(--foot);width:100%;display:grid;justify-items:center;gap:19px;padding:0 12px}
+.liveActions{display:flex;gap:10px;justify-content:center}
+#saying{display:grid;gap:5px;text-align:center;padding:12px clamp(15px,4vw,48px);background:linear-gradient(90deg,transparent,#1a141ecc 14%,#1a141ecc 86%,transparent);font:1.26rem/1.26 var(--type);max-width:min(100%,630px);text-wrap:balance;overflow-wrap:anywhere}
+#ui #broadcast .castTag{position:absolute;left:0;top:0;padding:5px 10px;min-height:30px;font:500 .87rem var(--sans);background:#152a2cee;color:#b9ffea;border:1px solid #6fecd8b0;white-space:nowrap;will-change:transform}
+#ui #panel .castRow{justify-content:space-between}
+#panel .recentLine{font:1rem/1.4 var(--type);overflow-wrap:anywhere}
+#panel .recentLine b{font-weight:500;color:#ffda8b}
+#panel .paperLine{border-top:1px solid var(--line);margin-top:15px;padding:16px 0}
+#panel .paperLine small{color:var(--dye)}
+#panel .paperLine p{overflow-wrap:anywhere;margin:4px 0 14px}
+.dyes{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-bottom:12px}
+.dyes i{width:11px;height:11px;transform:rotate(45deg)}
+#ui #panel .lake{overflow-wrap:anywhere}
+#ui #panel button[aria-pressed=true]{background:#eeb25833;border-color:var(--honey);color:#fff7d5}
+#lakeStatus{font:1rem/1.4 var(--sans);color:var(--honey);margin-top:8px;user-select:text;overflow-wrap:anywhere}
+@media(max-width:920px){#ui #silkGift{top:calc(var(--top) + 142px)}}
+@media(max-width:695px){
+ #timebar{align-items:flex-end;gap:1px}
+ #ui #watchLake{padding:7px 10px;font-size:.95rem;gap:6px}
+ #ui #season{padding-inline:6px;font-size:.95rem}
+ .liveFoot{gap:9px}
+ .liveActions{gap:6px;max-width:100%}
+ #ui #broadcast button{padding:8px 11px;font-size:1rem}
+ #ui #broadcast .liveTop button{min-width:44px}
+ .liveTop button span{display:none}
+ #ui #broadcast .liveActions button{flex-direction:column;gap:4px;min-width:86px;padding:9px 10px;border-radius:16px;font-size:.94rem;white-space:nowrap}
+ #ui #broadcast .liveActions button svg{height:20px}
+ #saying{font-size:1.08rem}
+}
+@media(max-width:370px){#ui #watchLake svg{display:none}#ui #season{font-size:.84rem}}
+@media(max-height:500px){
+ .liveTop h2{font-size:1.4rem}
+ .liveFoot{gap:4px;bottom:8px}
+ #saying{font-size:1rem;padding:4px}
+ #ui #broadcast .liveActions button{flex-direction:row;min-height:38px;padding:6px 12px}
+}

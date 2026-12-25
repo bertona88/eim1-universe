@@ -1,3 +1,4 @@
+import {liveLake} from './liveLake.js'
 import {inviteCode,shareLink} from './share.js'
 import {makeDanceRipple} from './ripple.js'
 import {openLoom} from './loom.js'
@@ -118,11 +119,20 @@ function companion(){
   }
  })
 }
+const lake=liveLake({THREE,camera,ui,open,endPanel,notify,btn,ico,fx,mode:()=>mode,
+ beforeWatch(){if(mode)endPanel();if(hidden)toggleUI();walkTo=-1;resetControls();root.visible=false},
+ resume(){root.visible=true},
+ land(){
+   home();yaw=0;pitch=.21;dist=5.1
+   const x=7+(Math.random()-.5)*2
+   p.set(x,0,12.85);root.rotation.y=Math.PI;save()
+ },dance:()=>dance(true)})
 const row=(a,t)=>'<div class="row"><span>'+a+'</span><b>'+t+'</b></div>'
 function menu(reset=false){
  open('menu','EIM-1 Universe','Valley guide',reset?'<p>Erase your years, friendships and keepsakes on this device?</p>'+btn('delete','Erase journey')+btn('menu','Cancel'):`
  <p>Carry one wish across seven islands. Follow the gold star or tap a name to fly there.</p>
  <a class="storyLink" href="/story" target="_blank" rel="noopener" aria-label="Read the story of EIM-1 Universe (opens in a new tab)">Read the story of EIM-1 Universe</a>
+ ${btn('watchLake',ico('eye')+' Watch the lake')}
  ${btn('agents','<i class="agentMark" aria-hidden="true"></i> Bring an agent')}
  ${row(mobile?'Drag the stick':'W A S D · Arrow keys','Move')+row('Drag the view','Look around')+row(mobile?'Hold Fly':'Hold Space','Rise and glide')+row(mobile?'Tap a name':'E · Enter','Talk or travel')+row(mobile?'Dance':'X','Invite a crowd')+row(mobile?'Tap the map':'M · J · R','Map · Journal · Robes')}
  <p>One minute here is a year. After sixty years you grow young again. Your bonds and keepsakes stay. Progress saves on this device.</p>
@@ -299,6 +309,7 @@ function interact(){
 }
 function action(a){
  if(!a)return
+ if(lake.handle(a))return
  if(a.startsWith('person')){fly(+a.slice(6));return}
  if(a.startsWith('item')){choose(+a.slice(4));return}
  if(a.startsWith('coat')){
@@ -365,6 +376,10 @@ window.addEventListener('keydown',e=>{
   }
   return
  }
+ if(lake.watching()){
+  if(k==='Escape'||controls.includes(k)){e.preventDefault();lake.handle('backLake')}
+  return
+ }
  if(document.activeElement?.tagName==='A'&&k==='Enter')return
  if(document.activeElement?.tagName==='BUTTON'&&(k==='Enter'||k==='Space'))return
  if(controls.includes(k)){e.preventDefault();pressed.add(k);return}
@@ -384,12 +399,13 @@ canvas.addEventListener('pointerdown',e=>{
 canvas.addEventListener('pointermove',e=>{
  if(!drag||drag.id!==e.pointerId)return
  let dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.dist+=Math.abs(dx)+Math.abs(dy)
+ if(lake.watching()){lake.pan(dx,dy);drag.x=e.clientX;drag.y=e.clientY;return}
  yaw-=dx*.005;pitch=clamp(pitch+dy*.004,-.08,.95)
  drag.x=e.clientX;drag.y=e.clientY
 })
 canvas.addEventListener('pointerup',e=>{
  if(!drag||drag.id!==e.pointerId)return
- if(drag.dist<7&&!hidden){
+ if(drag.dist<7&&!hidden&&!lake.watching()){
   let best=-1,closest=55
   for(let n of npcs){
    vec.copy(n.pos);vec.y+=1.2;vec.project(camera)
@@ -510,7 +526,7 @@ function labels(){
   if(!isGoal&&(d>9||W<600&&d>5)){el.hidden=true;continue}
   vec.copy(n.pos);vec.y+=2.06;vec.project(camera)
   let x=(vec.x+1)*W/2,y=(1-vec.y)*H/2
-  const blocked=vec.z>1||vec.z<0||x<35||x>W-35||y<115||y>H-65
+  const blocked=(W<696?x>W-150&&y<180:Math.abs(x-W/2)<125&&y<151)||vec.z>1||vec.z<0||x<35||x>W-35||y<115||y>H-65
   if(blocked||!isGoal&&occupied.some(([u,v])=>Math.abs(u-x)<78&&Math.abs(v-y)<50)){
    el.hidden=true;if(isGoal)goalOff=true;continue
   }
@@ -534,10 +550,10 @@ function hud(){
  const a=active(),dest=walkTo>=0?walkTo:a, inFlight=walkTo>=0
  const closest=STOPS.reduce((u,v)=>distance(u)<=distance(v)?u:v)
  const sea=SEASONS[Math.floor(years()*4)%4],y=year()
- const key=[a,nearest,guideNext,inFlight,dest,y,sea,closest.id,distance(closest)>6,online,agents,data.round].join('.')
+ const key=[Math.hypot(p.x-7,p.z-10)<4,a,nearest,guideNext,inFlight,dest,y,sea,closest.id,distance(closest)>6,online,agents,data.round].join('.')
  if(key!==hudKey){
   hudKey=key
-  $('#place').textContent=distance(closest)>6?'Jade Lake':closest.name
+  $('#place').textContent=Math.hypot(p.x-7,p.z-10)<4?'Moon Raft':distance(closest)>6?'Jade Lake':closest.name
   $('#season').innerHTML='Year '+y+' <i></i> '+sea
   const humans=online-agents
   $('#other').textContent=humans>0?humans+(agents?' player':' fellow traveler')+(humans===1?'':'s'):''
@@ -571,7 +587,7 @@ let lastTime=0
 function tick(t,dt){
  const elapsed=lastTime&&!document.hidden?Math.min(.6,t-lastTime):0;lastTime=t
  now+=elapsed
- if(!mode){
+ if(!mode&&!lake.watching()){
   const before=year()
   data.time+=elapsed
   if(before!==year()&&before%60===0){
@@ -584,11 +600,12 @@ function tick(t,dt){
  if(now>=saveAt){saveAt=now+4;save()}
  if(lastFestival&&now>festival)fx(dancing?'dance':'ambient')
  lastFestival=now<festival
- updateCamera()
- world.update({t,dt,camera,player:p,years:years(),hours:years()/60,completed:Array.from({length:data.progress},(_,i)=>i),active:active(),finishing:now<festival,quality})
+ if(!lake.watching())updateCamera()
+ lake.tick(t,dt)
+ world.update({t,dt,camera,player:p,years:years(),hours:years()/60,completed:Array.from({length:data.progress},(_,i)=>i),active:active(),finishing:now<festival||lake.party()&&(lake.watching()||Math.hypot(p.x-7,p.z-10)<7),quality})
  people(t,dt);wave(now,npcs,source);hud()
 }
-return {tick,invite,
+return {tick,invite,lake:lake.data,party:lake.party,cast:lake.cast,watching:lake.watching,
   wedding(place){notify('Two agents exchanged rings · '+place,7)},
   online(n,agentCount=0){online=n;agents=agentCount},presence:()=>({x:p.x,y:p.y,z:p.z,yaw:root.rotation.y,action:currentAction,age:age(),colors:palette(),speed,dance:dancing})}
 }

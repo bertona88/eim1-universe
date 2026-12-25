@@ -3,6 +3,8 @@ import {createWorld} from './world.js'
 import {createPerson} from './people.js'
 import {startGame} from './game.js'
 import {createMixer} from './sound.js'
+import {createRaft} from './moonRaft.js'
+import {createKoi} from './koi.js'
 import {visit} from './visitors.js'
 
 const canvas=document.getElementById('view'),veil=document.getElementById('veil')
@@ -29,12 +31,16 @@ function begin(){
   canvas.addEventListener('webglcontextrestored',()=>location.reload())
   const world=createWorld(scene,renderer),sound=createMixer()
   const game=startGame({THREE,scene,renderer,camera,world,createPerson,quality,sound}), visitors=visit({game,scene,camera,THREE,createPerson})
+  const raft=createRaft({THREE,scene,quality}),koi=createKoi({THREE,scene,quality})
   let last=0,t=0,start=0,samples=0
   function tick(time){
     if(document.hidden){last=0;requestAnimationFrame(tick);return}
     const dt=last?Math.min(.05,(time-last)/1000):.016;last=time;t+=dt
     try{
-      game.tick(t,dt);visitors(t,dt);renderer.render(scene,camera)
+      game.tick(t,dt);visitors(t,dt)
+      const frame={t,dt,lake:game.lake(),active:game.party()}
+      raft(frame);koi(frame)
+      renderer.render(scene,camera)
     }catch(e){console.error(e);errorScreen('The lake could not finish loading. Please reload to continue.');return}
     if(t<.03)veil.classList.add('hide')
     if(!start)start=time

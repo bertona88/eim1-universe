@@ -1,5 +1,6 @@
 import {serveMcp} from './mcp.js'
-import {verse,agentQuery,agentPoses} from './agents.js'
+import {raft} from './raft.js'
+import {throttle,verse,agentQuery,agentPoses} from './agents.js'
 // Short-lived anonymous sessions. Only an avatar's current pose is shared.
 const validAction=new Set(['idle','walk','run','jump','glide','dance','bow','wave','embrace'])
 async function meet(req,env){
@@ -15,6 +16,12 @@ async function meet(req,env){
   const db=env.DB,now=Date.now()
   if(!db)return new Response('[]',{status:503})
   if(input.exit){await db.prepare("DELETE FROM presence WHERE id=?").bind(id).run();return new Response(null,{status:204})}
+  if(input.watch===true){
+    const [,others,cast]=await db.batch([db.prepare('DELETE FROM presence WHERE id=?').bind(id),
+      db.prepare('SELECT id,pose FROM presence WHERE id<>? AND last>? ORDER BY last DESC LIMIT 8').bind(id,now-10500),agentQuery(db,now)])
+    const people=others.results.map(row=>({id:row.id,...JSON.parse(row.pose)}))
+    return Response.json([...people,...agentPoses(cast.results,now)],{headers:{'cache-control':'no-store'}})
+  }
   let {x,y,z,yaw,action,age,colors,speed,dance}=input
   if(![x,y,z,yaw,age,speed].every(Number.isFinite)|| Math.hypot(x,z)>38|| y< -4||y>64||!validAction.has(action))return bad()
   colors=Array.isArray(colors)&&colors.length===3&&colors.every(v=>typeof v==='string'&&/^#[a-f0-9]{6}$/i.test(v))?colors:null
@@ -27,12 +34,18 @@ async function meet(req,env){
   const people=result[1].results.map(row=>({id:row.id,...JSON.parse(row.pose)}))
   return Response.json([...people,...agentPoses(result[2].results,now)],{headers:{'cache-control':'no-store'}})
 }
+import {isDiscoveryPath,discovery,linkDiscovery} from './discovery.js'
 export default {async fetch(req,env){
   const url=new URL(req.url)
   const context={DB:env.DB,network:req.headers.get('cf-connecting-ip')}
   if(url.pathname==='/mcp'||url.pathname==='/agents/mcp')return serveMcp(req,context,url.pathname==='/mcp')
+  if(url.pathname==='/api/raft')return raft(req,context,throttle)
   if(url.pathname==='/api/verse')return verse(req,context)
   if(url.pathname==='/api/lake')return meet(req,env)
+  if(isDiscoveryPath(url.pathname) && ['GET','HEAD','OPTIONS'].includes(req.method)){
+    const document=await discovery(req,url.pathname,FILES['/SKILL.md'][1])
+    if(document)return document
+  }
   if(!['GET','HEAD'].includes(req.method))return new Response(null,{status:405})
   if(url.pathname==='/source')return Response.redirect('https://github.com/bertona88/eim1-universe',302)
   const alias=url.pathname.match(/^\/(agents|guide|story)(?:\/|\.html)$/)
@@ -46,6 +59,8 @@ export default {async fetch(req,env){
   let [type,raw,binary]=file
   let body=binary?Uint8Array.from(atob(raw),c=>c.charCodeAt(0)):raw
   let headers={'content-type':type,'cache-control':type.startsWith('text/html')?'no-cache':'private,max-age=0,must-revalidate','x-content-type-options':'nosniff','referrer-policy':'no-referrer'}
+  if(type.startsWith('text/html'))linkDiscovery(headers,url.pathname)
+  if(type.startsWith('text/markdown'))headers['access-control-allow-origin']='*'
   let status=200
   if(binary){
     headers['accept-ranges']='bytes'

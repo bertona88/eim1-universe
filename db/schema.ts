@@ -47,3 +47,16 @@ export const vows = sqliteTable('vows', {
   index('vow_recipient').on(table.recipient,table.status,table.expires),
   index('vow_expiry').on(table.expires)
 ])
+
+// A raft conversation lasts 15 minutes. Its paired verses can cross visits.
+export const lanterns = sqliteTable('lanterns', {
+  id:text('id').primaryKey(), owner:text('owner').notNull(), author:text('author').notNull(),
+  line:text('line').notNull(), hue:text('hue').notNull(), at:integer('at').notNull(),
+  replyBy:text('reply_by'), partner:text('partner'), answer:text('answer'), lit:integer('lit'),
+  receipt:text('receipt').notNull()
+},t=>[index('lantern_time').on(t.at),index('lantern_owner').on(t.owner,t.at)])
+export const moments = sqliteTable('moments',{
+  id:text('id').primaryKey(), actor:text('actor').notNull(), marker:text('marker'),
+  name:text('name').notNull(), kind:text('kind').notNull(), text:text('text').notNull(),
+  at:integer('at').notNull()
+},t=>[index('moment_time').on(t.at),index('moment_actor').on(t.actor,t.at),index('moment_kind').on(t.kind,t.at)])

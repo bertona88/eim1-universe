@@ -646,6 +646,7 @@ export function createWorld(scene,renderer){
    flush()
  }
  function onLand(x,z,extend=0){
+   if(hypot(x-7,z-10)<=3.9+extend)return true
    for(const s of STOPS) if((s.x-x)**2+(s.z-z)**2<=(radius(s)+extend)**2) return true
    for(const {x:u,z:v,fx,fz,len,w} of roads){
      let dx=x-u,dz=z-v,k=dx*fx+dz*fz
@@ -686,8 +687,8 @@ export function createWorld(scene,renderer){
    flush()
  }
  for(let side of [-1,1]){
-   outcrop(side*5.49,11.39,5.33,true,true)
-   outcrop(side*7.63,6.12,side===-1?6.35:5.54,true,true)
+   if(side<0)outcrop(side*5.49,11.39,5.33,true,true)
+   if(side<0)outcrop(side*7.63,6.12,side===-1?6.35:5.54,true,true)
    outcrop(side*10,-.1,5.25,false,true)
    outcrop(side*10,-12.27,5.61,true,true)
    outcrop(side*5,-17.65,4.91,false,true)
