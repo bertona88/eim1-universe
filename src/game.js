@@ -1,6 +1,7 @@
 import {inviteCode,shareLink} from './share.js'
 import {makeDanceRipple} from './ripple.js'
 import {openLoom} from './loom.js'
+import {openCompanion} from './companion.js'
 import {STOPS,SPAWN,LIMIT} from './map.js'
 import {INTRO,MOTIFS,PEOPLE,SEASONS,GIFTS,PALETTES,LINES,CHAPTERS,ico} from './river.js'
 
@@ -23,7 +24,7 @@ const palette=()=>data.coat===-1?data.customRobe:PALETTES[data.coat]?.[1]||null
 const ground=({x,z})=>world.height(x,z)
 let yaw=data.yaw,pitch=.18,dist=4.85, altitude=0,vel=0,gliding=false, walkTo=-1
 let now=0,dancing=false,gesture='',gestureEnd=0,showEnd=0,festival=0, speed=0, nearest=-1, target=-1, hidden=false,audio=false,joyX=0,joyY=0
-let guideNext=false,toastUntil=0, saveAt=0, stepAt=0, hudKey='',mode='',task=null,pressed=new Set(),drag=null,jump=false,jumpHeld=0,online=0
+let guideNext=false,toastUntil=0, saveAt=0, stepAt=0, hudKey='',mode='',task=null,pressed=new Set(),drag=null,jump=false,jumpHeld=0,online=0,agents=0
 const save=()=>{try{localStorage.setItem(saveKey,JSON.stringify(Object.assign(data,{x:p.x,z:p.z,yaw})))}catch{}}
 window.addEventListener('pagehide',save)
 const fx=e=>{if(audio)sound(e)}
@@ -69,7 +70,13 @@ const distance=(a,b=p)=>Math.hypot(a.x-b.x,a.z-b.z)
 const vec=new Vector3()
 function notify(s,d=3){$('#toast').textContent=s;toastUntil=now+d;$('#toast').classList.add('up')}
 function resetControls(){pressed.clear();joyX=joyY=0;$('#nub').style.transform='none';jump=false;drag=null}
-function endPanel(){$('#hud').inert=false;shade.hidden=true;mode='';task=null;resetControls();panel.innerHTML='';save()}
+function endPanel(){
+ if(mode==='agents'){
+  panel.removeAttribute('aria-labelledby')
+  if(location.hash==='#agents')try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+ }
+ $('#hud').inert=false;shade.hidden=true;mode='';task=null;resetControls();panel.innerHTML='';save()
+}
 function open(key,head,sub,content){
  resetControls();walkTo=-1
  $('#hud').inert=true;mode=key;task=null
@@ -82,6 +89,7 @@ let silk
 function invitation(){
  $('#silkGift')?.remove()
  silk=inviteCode(location.hash)
+ if(location.hash==='#agents'){companion();return}
  if(!silk)return
  const note=document.createElement('aside')
  note.id='silkGift'
@@ -94,10 +102,27 @@ function dismiss(){
 }
 invitation()
 window.addEventListener('hashchange',invitation)
+function companion(){
+ if(hidden)toggleUI()
+ open('agents','Bring an agent','The poet’s loom','<div id="companion"></div>')
+ panel.querySelector('h2').id='companionTitle'
+ panel.setAttribute('aria-labelledby','companionTitle')
+ openCompanion($('#companion'),{
+  wear(colors){
+   data.customRobe=colors.slice();data.coat=-1;save();fx('chime')
+  },
+  replay(gift){
+   dance(true)
+   window.dispatchEvent(new CustomEvent('river-echo',{detail:gift}))
+   notify('Recorded dance · '+gift.traveler,6)
+  }
+ })
+}
 const row=(a,t)=>'<div class="row"><span>'+a+'</span><b>'+t+'</b></div>'
 function menu(reset=false){
  open('menu','River of Years','Valley guide',reset?'<p>Erase your years, friendships and keepsakes on this device?</p>'+btn('delete','Erase journey')+btn('menu','Cancel'):`
  <p>Carry one wish across seven islands. Follow the gold star or tap a name to fly there.</p>
+ ${btn('agents','<i class="agentMark" aria-hidden="true"></i> Bring an agent')}
  ${row(mobile?'Drag the stick':'W A S D · Arrow keys','Move')+row('Drag the view','Look around')+row(mobile?'Hold Fly':'Hold Space','Rise and glide')+row(mobile?'Tap a name':'E · Enter','Talk or travel')+row(mobile?'Dance':'X','Invite a crowd')+row(mobile?'Tap the map':'M · J · R','Map · Journal · Robes')}
  <p>One minute here is a year. After sixty years you grow young again. Your bonds and keepsakes stay. Progress saves on this device.</p>
  ${shareButton()+btn('time',ico('time')+' Explore lifetimes')}<div class="choices">${btn('eye','Hide controls')+btn('home','Return home')+btn('reset','Start over')+btn('close','Resume','gold')}</div><div class="links"><a href="/guide" target="_blank" rel="noopener">Game guide</a><a href="/source" target="_blank" rel="noopener">GitHub source</a></div>`)
@@ -290,6 +315,7 @@ function action(a){
  if(['bow','wave','embrace'].includes(a)){emote(a);return}
  switch(a){
  case 'share':shareLink(data.coat===-1?data.customRobe:null,panel);break
+ case 'agents':companion();break
  case 'dismiss':dismiss();break
  case 'wearGift':
   if(silk){
@@ -332,7 +358,7 @@ window.addEventListener('keydown',e=>{
   if(k==='Escape'||{KeyM:'map',KeyR:'robe',KeyJ:'book',KeyT:'time'}[k]===mode){e.preventDefault();endPanel()}
   else if((k==='Enter'||k==='KeyE')&&mode==='talk'&&document.activeElement===panel){e.preventDefault();if(!e.repeat)panel.querySelector('.gold')?.click()}
   else if(k==='Tab'){
-   const all=[...panel.querySelectorAll('button:not(:disabled),a,input')], n=all.indexOf(document.activeElement)
+   const all=[...panel.querySelectorAll('button:not(:disabled),a,input,textarea')], n=all.indexOf(document.activeElement)
    if(e.shiftKey&&n<=0){e.preventDefault();all.at(-1)?.focus()}
    if(!e.shiftKey&&n===all.length-1){e.preventDefault();all[0]?.focus()}
   }
@@ -506,12 +532,18 @@ function hud(){
  const a=active(),dest=walkTo>=0?walkTo:a, inFlight=walkTo>=0
  const closest=STOPS.reduce((u,v)=>distance(u)<=distance(v)?u:v)
  const sea=SEASONS[Math.floor(years()*4)%4],y=year()
- const key=[a,nearest,guideNext,inFlight,dest,y,sea,closest.id,distance(closest)>6,online,data.round].join('.')
+ const key=[a,nearest,guideNext,inFlight,dest,y,sea,closest.id,distance(closest)>6,online,agents,data.round].join('.')
  if(key!==hudKey){
   hudKey=key
   $('#place').textContent=distance(closest)>6?'Jade Lake':closest.name
   $('#season').innerHTML='Year '+y+' <i></i> '+sea
-  $('#other').textContent=online>0?online+' fellow traveler'+(online===1?'':'s'):''
+  const humans=online-agents
+  $('#other').textContent=humans>0?humans+(agents?' player':' fellow traveler')+(humans===1?'':'s'):''
+  if(agents){
+   const count=document.createElement('span')
+   count.className='agentCount';count.textContent=agents+' agent'+(agents===1?'':'s')
+   $('#other').append(count)
+  }
   const title=['Meet Lian','Find the weaver','Help the scribe','Follow the stars','Share a cup of tea','Catch the wind','Light the lantern'][a]||'A wish takes flight'
   $('#goal').innerHTML='<small>'+(a<0?'Festival of years':'Seven keepers   '+data.progress+' / 7')+'</small><b>'+title+'</b>'
   const el=$('#interact')
@@ -554,5 +586,5 @@ function tick(t,dt){
  world.update({t,dt,camera,player:p,years:years(),hours:years()/60,completed:Array.from({length:data.progress},(_,i)=>i),active:active(),finishing:now<festival,quality})
  people(t,dt);wave(now,npcs,source);hud()
 }
-return {tick,invite,online(n){online=n},presence:()=>({x:p.x,y:p.y,z:p.z,yaw:root.rotation.y,action:currentAction,age:age(),colors:palette(),speed,dance:dancing})}
+return {tick,invite,online(n,agentCount=0){online=n;agents=agentCount},presence:()=>({x:p.x,y:p.y,z:p.z,yaw:root.rotation.y,action:currentAction,age:age(),colors:palette(),speed,dance:dancing})}
 }

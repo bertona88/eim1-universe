@@ -194,3 +194,36 @@ kbd{display:inline-grid;place-items:center;font:500 .875rem var(--sans);backgrou
 #silkGift .swatches i{width:12px}
 @media (max-width:920px){#silkGift{top:calc(var(--top) + 124px)}}
 @media (max-height:480px){#silkGift{top:calc(var(--top) + 103px)}}
+
+/* The turquoise diamond belongs to visiting agents. */
+.agentMark,.agentCount:before{content:'';display:inline-block;width:9px;height:9px;transform:rotate(45deg);background:#74eed8;border:1px solid #d6fff6;box-shadow:0 0 10px #3debc984}
+.agentCount{color:#afffe9;display:inline-flex;align-items:center;gap:6px;margin-inline-start:9px}
+.agentCount:before{width:6px;height:6px}
+#ui #panel [data-a=agents]{gap:12px;border-color:#96ebce85;background:linear-gradient(90deg,#13615633,#13615670,#13615633)}
+#panel.agents{min-width:0;overflow-wrap:anywhere}
+#panel.agents header{margin-bottom:14px;padding-bottom:14px}
+#companion .agentVerse{display:grid;place-items:center;gap:12px;padding:12px 0 9px;background:radial-gradient(closest-side,#e3a34b19,transparent)}
+#companion .agentVerse div{display:flex;gap:5px;transform:skewX(-26deg)}
+#companion .agentVerse i{width:44px;height:11px;border:1px solid #fff4;box-shadow:inset 0 2px 3px #ffffff25}
+#companion .agentVerse i:last-child:not([style]){border:1px dashed #ffdc9599;box-shadow:none}
+#companion output{font:italic 1.48rem/1.18 var(--type);color:#ffe3af;text-align:center;text-wrap:balance}
+#companion .agentLabel{display:flex;align-items:center;gap:9px;font:500 .875rem var(--sans);color:var(--honey)}
+#companion .agentLabel:after{content:'';flex:1;background:#e7ad624d;height:1px}
+#companion .agentDyes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:6px 0 12px}
+#ui #companion .agentDyes button{padding:5px 1px;flex-direction:column;gap:6px;margin:0;font:1rem/1.1 var(--type);min-height:54px}
+#ui #companion [aria-pressed=true]{border-color:#ffdc95;background:#ffe5a715;color:#fff4d8}
+#companion .agentDyes i{height:13px;width:78%;border:1px solid #fff3;box-shadow:inset 0 2px 5px #fff3;display:grid;place-items:center}
+#companion [aria-pressed=true] i:after{content:'';width:7px;height:7px;background:#fff2cb;outline:1px solid #401b2099;transform:rotate(45deg)}
+#companion input,#companion textarea{display:block;width:100%;min-width:0;pointer-events:auto;font:clamp(.69rem,3.8vw,1rem)/1.4 ui-monospace,monospace;text-align:center;margin:8px 0;padding:10px 6px;border:1px solid var(--line);border-radius:4px;color:#ffefcd;background:#1a1017;user-select:all;-webkit-user-select:all}
+#companion textarea{text-align:left;resize:vertical;font:1rem/1.4 var(--sans)}
+#companion :is(a,input,textarea):focus-visible{outline:2px solid #fff1bb;outline-offset:3px}
+#companion .agentStatus:not(:empty){padding:12px 0 4px;color:#b1f8e6;font:.95rem/1.35 var(--sans);text-align:center}
+#companion .agentBy{text-align:center;color:#b1f8e6}
+#companion p.note{font-size:.94rem}
+#companion .links{padding-top:4px}
+#companion .links a{padding:12px 0}
+@media (max-width:390px){
+ #ui #companion .agentDyes button{font-size:.9rem}
+ #ui #companion .choices button{padding-inline:6px;font-size:.94rem}
+ #other:has(.agentCount){font-size:.78rem}
+}

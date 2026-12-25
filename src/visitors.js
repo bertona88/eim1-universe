@@ -5,13 +5,34 @@ export function visit({game,scene,THREE,createPerson}){
   let guests=new Map(),last='',busy=false,when=0,waiting=0,entered=false,epoch=0
   const address='/api/lake'
   const diamond=new THREE.OctahedronGeometry(.081),gold=new THREE.MeshBasicMaterial({color:0xffe6a8})
+  const turquoise=new THREE.MeshBasicMaterial({color:0x50ffdf}),silver=new THREE.MeshBasicMaterial({color:0xd9e6ff,wireframe:true})
+  let echo=null
+  function stopEcho(){
+    if(!echo)return
+    echo.actor.dispose()
+    echo=null
+  }
+  // An echo is a deliberate local replay. It never joins the roster or sends a pose.
+  window.addEventListener('river-echo',event=>{
+    stopEcho()
+    const me=game.presence(),gift=event.detail
+    if(!me||!gift?.dance||!Array.isArray(gift.colors))return
+    const actor=createPerson(-1),mark=new THREE.Mesh(diamond,silver)
+    mark.position.y=2.24;mark.scale.set(1.75,2.25,1.75)
+    actor.root.add(mark)
+    const x=me.x+Math.cos(me.yaw)*1.32,z=me.z-Math.sin(me.yaw)*1.32
+    actor.root.position.set(x,me.y,z)
+    actor.root.rotation.y=me.yaw-.38
+    scene.add(actor.root)
+    echo={actor,mark,colors:gift.colors,elapsed:0}
+  })
   function refresh(arr){
     const ids=new Set(arr.map(p=>p.id))
     for(const [id,g] of guests)if(!ids.has(id)){g.actor.dispose();guests.delete(id)}
     for(const pose of arr){
       let guest=guests.get(pose.id)
       if(!guest){
-        const actor=createPerson(-1), mark=new THREE.Mesh(diamond,gold)
+        const actor=createPerson(-1), mark=new THREE.Mesh(diamond,pose.agent?turquoise:gold)
         mark.position.y=2.24;mark.scale.y=1.5;actor.root.add(mark)
         scene.add(actor.root);actor.root.position.set(pose.x,pose.y,pose.z)
         guest={actor,mark,pos:new THREE.Vector3()}
@@ -20,7 +41,7 @@ export function visit({game,scene,THREE,createPerson}){
       if(pose.dance&&!guest.pose?.dance)game.invite?.(pose.x,pose.z)
       guest.pos.set(pose.x,pose.y,pose.z);guest.pose=pose
     }
-    game.online?.(guests.size)
+    game.online?.(guests.size,arr.filter(p=>p.agent).length)
   }
   async function send(t){
     const p=game.presence()
@@ -44,7 +65,7 @@ export function visit({game,scene,THREE,createPerson}){
     }
   }
   function leave(){
-    epoch++;when=0;refresh([])
+    epoch++;when=0;refresh([]);stopEcho()
     if((entered||busy)&&navigator.sendBeacon)navigator.sendBeacon(address,new Blob([JSON.stringify({key,exit:true})],{type:'application/json'}))
     entered=false
   }
@@ -53,6 +74,12 @@ export function visit({game,scene,THREE,createPerson}){
   return function update(t,dt){
     if(document.hidden)return
     const me=game.presence()
+    if(echo){
+      echo.elapsed+=dt
+      echo.mark.rotation.y=t*1.35
+      echo.actor.update({action:'dance',colors:echo.colors,age:me.age,t,dt})
+      if(!me.dance||echo.elapsed>16)stopEcho()
+    }
     if(!busy&&(t>when || (!waiting&&me?.action==='dance'&&last!=='dance'&&t>when-(guests.size?0:2.9))))send(t)
     for(const g of guests.values()){
       const {actor,pose,pos,mark}=g, {root}=actor

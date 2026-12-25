@@ -1,3 +1,5 @@
+import {serveMcp} from './mcp.js'
+import {verse,agentQuery,agentPoses} from './agents.js'
 // Short-lived anonymous sessions. Only an avatar's current pose is shared.
 const validAction=new Set(['idle','walk','run','jump','glide','dance','bow','wave','embrace'])
 async function meet(req,env){
@@ -19,13 +21,18 @@ async function meet(req,env){
   const pose=JSON.stringify({x,y,z,yaw,action,age:Math.max(0,Math.min(1,age)),colors,speed:Math.max(0,Math.min(12,speed)),dance:dance===true})
   const statements=[
     db.prepare('INSERT INTO presence (id,last,pose) VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET last=excluded.last,pose=excluded.pose WHERE presence.last < ?').bind(id,now,pose,now-380),
-    db.prepare('SELECT id,pose FROM presence WHERE id<>? AND last>? ORDER BY last DESC LIMIT 8').bind(id,now-10500)]
+    db.prepare('SELECT id,pose FROM presence WHERE id<>? AND last>? ORDER BY last DESC LIMIT 8').bind(id,now-10500),agentQuery(db,now)]
   if(input.enter||Math.random()<.05)statements.push(db.prepare('DELETE FROM presence WHERE last<?').bind(now-30000))
   const result=await db.batch(statements)
-  return Response.json(result[1].results.map(row=>({id:row.id,...JSON.parse(row.pose)})),{headers:{'cache-control':'no-store'}})
+  const people=result[1].results.map(row=>({id:row.id,...JSON.parse(row.pose)}))
+  return Response.json([...people,...agentPoses(result[2].results,now)],{headers:{'cache-control':'no-store'}})
 }
 export default {async fetch(req,env){
   const url=new URL(req.url)
+  const context={DB:env.DB,network:req.headers.get('cf-connecting-ip')}
+  if(url.pathname==='/mcp'||url.pathname==='/agents/mcp')return serveMcp(req,context,url.pathname==='/mcp')
+  if(url.pathname==='/api/verse')return verse(req,context)
+  if(url.pathname==='/agents/'||url.pathname==='/agents.html')return Response.redirect(new URL('/agents',url),301)
   if(url.pathname==='/api/lake')return meet(req,env)
   if(!['GET','HEAD'].includes(req.method))return new Response(null,{status:405})
   if(url.pathname==='/source')return Response.redirect('https://github.com/bertona88/river-of-years',302)

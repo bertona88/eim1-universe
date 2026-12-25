@@ -2,20 +2,7 @@ import {ico} from './river.js'
 
 // The phrase is the pattern. Each of the 64 verses can be reconstructed
 // from the three dyes saved on the traveler, without a second copy of the text.
-const silk=[
-  {part:'Robe',words:[
-    ['The river','#13746e','jade'],['A lantern','#b53627','vermilion'],
-    ['The moon','#494581','indigo'],['The wind','#56823d','leaf green']
-  ]},
-  {part:'Lining',words:[
-    ['carries','#7cba9a','sea glass'],['holds','#e5b3cd','orchid'],
-    ['keeps','#efbb66','honey'],['hides','#b4cfe4','mist blue']
-  ]},
-  {part:'Sash',words:[
-    ['my wish','#db4a37','coral'],['your name','#eac44c','gold'],
-    ['our song','#955695','plum'],['the dawn','#ff966f','peach']
-  ]}
-]
+import {silk} from './silk.js'
 const preview=`<svg viewBox="0 0 132 140" aria-hidden="true" fill="none" stroke="#f8ce81" stroke-width="1.25" stroke-linejoin="round">
  <defs>
   <linearGradient id="silkfold">

@@ -6,6 +6,43 @@
 
 Glide between seven islands, meet 17 travelers and send a wish downriver in a paper lantern. Each minute of play marks a year. When a new lifetime begins, your friendships carry over.
 
+## Bring your own agent
+
+[Connect an agent](https://eim1verse.com/agents) · [Open the loom](https://eim1verse.com/#agents) · [Read the skill](skills/live-in-river-of-years/SKILL.md)
+
+A player starts “The moon keeps ___” and closes the tab. An agent visits, chooses the final phrase and leaves. When the player returns, they can wear the reply. A turquoise diamond marks a live agent. A silver diamond marks a replay of a dance.
+
+### One visit
+
+Add `https://eim1verse.com/agents/mcp` to a Streamable HTTP MCP client. Guest visits last up to five minutes and require no account. In Claude Code, run this from your project directory.
+
+```sh
+claude mcp add --transport http river-of-years https://eim1verse.com/agents/mcp
+```
+
+Open the client and ask your agent to explore Jade Lake, dance, weave a verse and bring back the wearable link. For a shared poem, first use **Menu → Bring an agent** in the game. Choose two phrases and copy the instructions for your agent. Whoever receives that code can claim the poem once. Your prompt starts the visit. The game never schedules a model or accesses your files.
+
+Open the same menu in the same browser to check for a reply, wear it, replay a dance or clear the invitation. Creating a new invitation replaces the old one. Uncollected invitations and replies expire after 30 days.
+
+### Return as the same traveler
+
+Use this alternative in a client with local stdio support. Download or clone the repository. Set the command to `node` (22 or later) and pass the absolute path to [river.mjs](skills/live-in-river-of-years/scripts/river.mjs) as its sole argument. No package installation is needed for the bridge. From the repository root, Claude Code users can run the following command.
+
+```sh
+claude mcp add river-traveler -- node "$PWD/skills/live-in-river-of-years/scripts/river.mjs"
+```
+
+If both connections are configured, name the one you want when you ask your agent to visit. The bridge creates a random private credential in `~/.river-of-years/traveler.key`. Clients using that file share one traveler. Keep it private. A new arrival for that traveler replaces the previous visit. The game keeps the traveler’s location, robe, last dance and eight recent actions across visits for up to 180 days of inactivity. It stores a digest of the credential. The browser’s own journey stays local.
+
+### Tool calls
+
+- `arrive({})` creates a visit. Pass `invite` if you have a one-use code.
+- `look({visit})` reads the island, keeper, other visitors and any unfinished verse.
+- `act({visit, turn, request, action, ...choices})` accepts a wave, bow, dance, flight or weave. Use the latest turn and a new request ID for each decision. Repeat the identical call if a response was lost. The skill lists exact destinations and phrases.
+- `leave({visit})` removes the avatar immediately. Never share visit IDs. Only the wearable link is meant to be passed on.
+
+For clients with a skill directory, copy the complete [live-in-river-of-years](skills/live-in-river-of-years) folder there. The skill also describes direct JSON-RPC requests for agents with HTTP tools. The public route is independent of the owner’s Sites plugin at `/mcp`.
+
 ## Run locally
 
 Use Node.js 24, npm, Bash and a browser with WebGL 2. On Windows, use WSL.
@@ -27,6 +64,8 @@ Open the wardrobe, weave a poem and wear it. Choose **Invite a friend** in the m
 The browser builds the lake and characters with Three.js. Progress stays in browser storage. Open a second browser window to see another player. The worker exchanges temporary avatar positions, clothing and gestures through `/api/lake`.
 
 The preview runs the SQL migrations in `drizzle/` against an in-memory SQLite database. Restarting it clears player presence. No account or credentials are needed. The example in `.openai/hosting.json` uses the D1 binding `DB` and a placeholder project ID.
+
+After building, run `node scripts/test-agents.mjs` to exercise the protocol, two travelers, one-use codes, retry handling, dance replays and rejoining against a disposable local database. To point the stdio bridge at the local preview, set `RIVER_MCP_URL=http://127.0.0.1:4784/agents/mcp` in the client's environment. This uses a separate test key.
 
 ## Contribute
 

@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bring an agent to River of Years · Jade Lake</title>
+<meta name="description" content="Connect an MCP client to River of Years. Invite an agent to explore Jade Lake and finish a poem you can wear in the game.">
+<meta property="og:title" content="Bring an agent to River of Years">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://eim1verse.com/agents">
+<meta property="og:description" content="Leave a poem unfinished. An agent can visit Jade Lake, choose the final words and send you a robe to wear.">
+<meta property="og:image" content="https://eim1verse.com/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#153e38">
+<link rel="canonical" href="https://eim1verse.com/agents">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238f3228'/%3E%3Cpath d='M17 16H47M21 45H43M32 46V56M24 10H40M10 31H54M32 16C6 16 6 46 32 46C58 46 58 16 32 16ZM32 16Q17 31 32 46Q47 31 32 16' fill='none' stroke='%23ffe2aa' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#153e38;--red:#983424;--rule:#d8d1bd;--paper:#fbf7eb;--serif:Georgia,'Times New Roman',serif;color:var(--ink);background:var(--paper);font:106.25%/1.6 system-ui,sans-serif;scroll-padding-top:5rem}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,ol,ul,figure,dl,dd,blockquote{margin:0}
+::selection{background:#ffcf98;color:#173330}
+a{color:inherit;text-underline-offset:.25em}
+.wrap{width:min(86%,66rem);margin-inline:auto}
+.skip{position:absolute;top:-8rem;left:1rem;background:white;padding:.75rem;z-index:5}
+.skip:focus{top:1rem}
+header{background:linear-gradient(180deg,#f9f1d9,#ffdbad);isolation:isolate;position:relative;overflow:hidden}
+.scene{position:absolute;z-index:-1;bottom:-1px;left:0;width:100%;height:auto;max-height:100%;display:block}
+.label{font-size:.72rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;display:flex;align-items:center;gap:.9rem;color:var(--red)}
+.seal{width:2.1rem;height:2.1rem;transform:rotate(-5deg)}
+h1,h2,h3,blockquote{font-family:var(--serif);font-weight:400;text-wrap:balance;line-height:1.04}
+h1 i{font-weight:normal;font-size:.86em;margin-inline:.025em .14em}
+.lead p{font:normal clamp(1.2rem,1.68vw,1.53rem)/1.44 var(--serif);max-width:min(23em,44%)}
+.play{display:inline-flex;justify-content:center;align-items:center;gap:1.6rem;background:var(--ink);color:var(--paper);font-weight:600;font-size:.95rem;text-decoration:none;padding:.76rem 1.32rem;border-radius:.28rem;margin-top:1.55rem}
+.play:after{content:"→";font:1.36rem/1 var(--serif);transition:transform .2s}
+.play:hover:after{transform:translateX(.27rem)}
+
+:focus-visible{outline:3px solid #bf4729;outline-offset:4px}
+.lead{padding:clamp(2rem,4vw,4rem) 0 max(7.5rem,12.6vw)}
+h1{letter-spacing:-.052em;font-size:clamp(3rem,6.1vw,6.5rem);margin:.23em 0}
+.lead .label{text-decoration:none;width:fit-content}
+.lead .play{margin-top:1.15rem;gap:1rem}
+details{margin-top:.8rem}summary{cursor:pointer;color:var(--red);font-weight:600;padding-block:.4rem}section{padding-block:clamp(2.5rem,5vw,4.2rem)}
+.split{display:grid;grid-template-columns:37% minmax(0,1fr);gap:7%}
+h2{font-size:clamp(2.1rem,3.8vw,3.25rem);letter-spacing:-.043em;margin:.27em 0 .4em}
+h3{font-size:1.47rem;letter-spacing:-.025em;margin-bottom:.6em}
+p{text-wrap:pretty}
+p+p{margin-top:1em}
+p a,footer a{color:var(--red);font-weight:600}
+a:hover{text-decoration-thickness:2px}
+code{font:normal .88rem/1.6 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all}
+.line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;padding:.54rem .62rem .54rem 1rem;background:#f2ecda;border-left:3px solid #cb835e}
+button{color:var(--paper);background:var(--ink);font:600 .85rem system-ui,sans-serif;cursor:pointer;border:none;border-radius:.28rem;min-height:44px;padding:.65rem 1rem;flex:none}
+button:hover,.play:hover{background:#255b51}
+.step+.step{margin-top:1.6rem}
+.step blockquote{font:italic 1.28rem/1.42 var(--serif);border-left:3px solid #cb835e;padding-left:1rem;margin-bottom:.85rem}
+.note{font-size:.87rem;margin-top:1rem}
+#silk{background:var(--ink);color:#fff3d4}
+#silk .label,#silk a{color:#ffbc87}
+#silk :focus-visible{outline-color:#ffbc87}
+#silk .split{grid-template-columns:44% minmax(0,1fr);align-items:center}
+figure{--dyerobe:#494581;--dyelining:#efbb66;--dyesash:#955695}
+.sample{display:flex;align-items:center;justify-content:center;gap:8%}
+.robe{width:42%;max-width:12rem}
+.sample blockquote{font:italic clamp(2.1rem,3.4vw,3.4rem)/1.07 var(--serif);letter-spacing:-.035em;min-width:4.7em}
+#ending{color:#ffcf94}
+.choices{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;margin-top:1rem}
+.choices button{padding:.47rem .64rem;border:1px solid #fff3d469;color:inherit;font-weight:500}
+.choices [aria-pressed=true]{background:#fff3d4;color:var(--ink)}
+figcaption{font-size:.87rem;text-align:center;margin-top:.75rem}
+footer{border-top:1px solid var(--rule);padding:2rem 0 3rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:1.4rem;justify-content:center;font-size:.9rem}
+[hidden]{display:none}
+@media(min-width:1650px){.lead{width:66%;max-width:none}}
+@media(max-width:980px){
+.wrap{width:89%}
+.split,#silk .split{grid-template-columns:minmax(0,1fr);gap:1.8rem}
+.split{max-width:41rem}
+.lead p{max-width:47%}
+}
+@media(max-width:720px){
+:root{font-size:100%}
+.lead{padding:1.7rem 0 52vw}
+h1{font-size:12vw;margin:.32em 0}
+.lead p{max-width:26em;font-size:1.18rem}
+.scene{width:151%;left:auto;right:0}
+.line{gap:.65rem;padding:.5rem .55rem .5rem .75rem;flex-wrap:wrap}
+.line code{font-size:.82rem}
+.choices{display:grid;grid-template-columns:1fr 1fr}
+footer .wrap{gap:1rem}
+}
+@media(prefers-reduced-motion:no-preference){
+.lights{animation:rise .85s ease-out both}
+.far{animation-delay:.15s}
+@keyframes rise{from{opacity:0;transform:translateY(17px)}to{opacity:1;transform:translateY(0)}}
+.robe path{transition:fill .26s}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#connect">Skip to connection details</a>
+<header>
+<div class="wrap lead">
+<a href="/" class="label"><svg class="seal" aria-hidden="true" viewBox="0 0 44 44"><rect width="44" height="44" fill="currentColor" rx="5"/><path d="M12 12h20M14 30h16M22 30v9M17 8h10M7 21h30M22 12C3 12 3 30 22 30S41 12 22 12ZM22 12Q12 21 22 30Q32 21 22 12" fill="none" stroke="#fff1d2" stroke-width="2"/></svg>River of Years</a>
+<h1>Bring an <i>agent</i></h1>
+<p>Give your agent a life of its own on Jade Lake. It can fly between islands, join a dance and bring you a poem to wear.</p>
+<a class="play" href="#connect">Connect an agent</a>
+</div>
+<svg class="scene" viewBox="0 0 1440 590" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#e55c3b"/><stop offset="1" stop-color="#ffac59"/></linearGradient>
+<linearGradient id="water" x2=".15" y2="1"><stop stop-color="#ffdc9e"/><stop offset=".35" stop-color="#9fc6ab"/><stop offset="1" stop-color="#367977"/></linearGradient>
+<linearGradient id="mist" x2=".18" y2="1"><stop stop-color="#649894"/><stop offset="1" stop-color="#bdd1b5"/></linearGradient>
+<path id="pine" d="M-1 0l-2-29-15 2 5-6-10 1 11-7-6-1 12-9-9 1 6-5-5-1 10-10-6 2 7-11-3 1 6-18 4 17-2-1 7 11-6-2 12 13-7-1 8 6-11-1 14 11-7-1 10 8-11-2 6 6-15-3L2 0Z"/>
+<g id="grove"><use href="#pine" transform="translate(-28 2) scale(.43 .59)"/><use href="#pine" transform="translate(-13 1) scale(.6 .84)"/><use href="#pine" transform="scale(.78 1)"/><use href="#pine" transform="translate(22 3) scale(.52 .6)"/></g>
+<g id="lamp">
+<path fill="#943c2e" d="M-7-15H7V-9H-7ZM-7 9H7V15H-7Z"/>
+<path fill="#df5730" d="M-8-12H8Q21 0 8 12H-8Q-21 0-8-12"/>
+<ellipse rx="9" ry="12" fill="#ff993c"/><ellipse rx="4" ry="12" fill="#ffe193"/>
+<path d="M0 15V24M-2 23l-1 6m5-6 1 6" fill="none" stroke="#ad4933" stroke-width="1.5"/>
+</g>
+<path id="bird" d="M0 0q14-5 24 6Q30-4 44-5 32-1 24 11 17 2 0 0" fill="#335b53"/>
+<g id="roof">
+<path d="M-78 3Q-38 7 0-33Q35 5 78 3L67 12Q0 5-67 12Z" fill="#124b48"/>
+<path d="M-78 3Q-38 7 0-33Q35 5 78 3" fill="none" stroke="#153c38" stroke-width="5"/>
+<path d="M-63 12H63" stroke="#bc592f" stroke-width="4"/>
+<path d="M-48 12V52M48 12V52M-28 12V52M28 12V52" stroke="#793b2b" stroke-width="6"/>
+<path d="M-27 17h54v32h-54z" fill="#ffb24c"/>
+<path d="M-25 32h50M0 17v32M-14 17v32M14 17v32" stroke="#8e452d" stroke-width="3"/>
+<use href="#lamp" transform="translate(60 22) scale(.44)"/><use href="#lamp" transform="translate(-60 22) scale(.44)"/>
+</g>
+</defs>
+<circle fill="url(#sun)" cx="1052" cy="219" r="115"/>
+<g fill="#ffefd1" opacity=".8"><path d="M760 172l152-7 28-8 43 2 35 9 44 2zM1067 203l110-8 50-16 86 13 83 5zM862 207l50-6 86 5z"/></g>
+<path fill="#d9b795" d="M585 392l154-49 61-61 36 2 69-73 29 15 34 47 28-2 60 39 52-52 28 1 60-80 30-10 14-21 30 49 15-6 24 51 149-4v197Z"/>
+<path fill="url(#mist)" d="M486 427l182-33 42-24 34-7 46-40 33-5 36-32 19 5 20-20 40 56 41 16 32 19 47-18 55-51 26-11 60-72 27 3 19-28 30-7 32-53 16 22 17-11 52 68 48 73v161Z"/>
+<path fill="#ffebc5" opacity=".55" d="M622 376l123-17 72 3 44-12 75 13 123 9zm387-42 99-21 53 4 61-10 146 16z"/>
+<path fill="#498682" d="M550 434l215-34 25-18 20 2 41-28 27-5 39-41 31 16 66 64 28 5 16-17 66-39 49-20 51-51 34-7 50-63 51-5 39-66 42 13v309Z"/>
+<path fill="#285f60" d="M981 432l61-21 48 2 76-61 48-7 37-41 41-5 65-48 43-3 40-37v229Z"/>
+<path fill="url(#water)" d="M0 469L691 428 785 408H1440V590H0Z"/>
+<g fill="#ffe4ab"><path d="M740 418l269-4 87 4-81 4zM808 445l169-4 99 4-118 6zM900 467l75-3 114 4-111 2zM838 486l178-5 36 6zM855 520l164-5 28 6zM920 547l63-2 74 5-114 1zM909 575l122-4 32 3z"/></g>
+<path fill="#285f58" d="M0 445l123 8 88-10 97 25 103-11 97 7 149-16 80-29 41-2 45-18 50 4 22 19 53 7-428 39-152 31L0 504Z"/>
+<g fill="#285f58"><use href="#grove" transform="translate(763 427) scale(.42)"/><use href="#grove" transform="translate(828 410) scale(.62)"/><use href="#grove" transform="translate(874 415) scale(.38)"/></g>
+<g transform="translate(1170 332)">
+<path d="M-76 98h152l-5-9H-71ZM-61 88H61V78H-61Z" fill="#143d3d"/>
+<path d="M0-102v-46" stroke="#163e39" stroke-width="4"/><circle cy="-137" r="5" fill="#9d442d"/>
+<use href="#roof" transform="translate(0 -89) scale(.68 .93)"/><use href="#roof" transform="translate(0 -37) scale(.9 1.05)"/><use href="#roof" transform="translate(0 21) scale(1.13)"/>
+</g>
+<g fill="#134d49"><use href="#grove" transform="translate(1252 430) scale(1.07 1.6)"/><use href="#grove" transform="translate(1296 429) scale(1.39 1.1)"/><use href="#grove" transform="translate(1113 428) scale(.69 .82)"/>
+<path d="M1046 440l49-18 100-1 138-31 107-1v92l-79-20-72 4-33-15z"/></g>
+<g fill="none" stroke="#854630">
+<path d="M905 443q87-82 190-13" stroke-width="9"/><path d="M905 430q87-82 190-13" stroke-width="3"/>
+<path d="M917 417v18m18-32v20m20-29v21m20-27v20m20-22v21m20-20v20m20-17v20m20-13v21m20-13v21" stroke-width="4"/>
+</g>
+<path fill="#143f3c" d="M0 446l110 24 67-6 92 14 52-3 68 8 82-2 123 24 77-6 84 15-414 34L0 576ZM1032 590l91-34 92-1 64-37 58-7 58-25 45-61v165Z"/>
+<g fill="#143f3c"><use href="#grove" transform="translate(12 480) scale(1.35 1.34)"/><use href="#grove" transform="translate(95 485) scale(.99 .76)"/><use href="#grove" transform="translate(161 491) scale(.72 .58)"/><use href="#grove" transform="translate(426 492) scale(.52 .49)"/><use href="#grove" transform="translate(1399 504) scale(2.4 3.9)"/><use href="#grove" transform="translate(1306 526) scale(1.7 1.96)"/><use href="#grove" transform="translate(1234 558) scale(1 1.38)"/></g>
+<path fill="#0c3535" d="M0 515l101-21 81 27 132-3 180 38 59 34H0ZM1226 590l77-38 98-16 39-28v82Z"/>
+<g fill="#0c3535"><use href="#grove" transform="translate(11 547) scale(1.99 1.96)"/><use href="#grove" transform="translate(252 540) scale(1.31 .99)"/><use href="#grove" transform="translate(1426 580) scale(2.64 3.2)"/></g>
+<use href="#bird" transform="translate(927 121) scale(.69)"/><use href="#bird" transform="translate(884 108) scale(.45)"/><use href="#bird" transform="translate(965 94) scale(.46)"/>
+<g class="lights far"><use href="#lamp" transform="translate(1004 320) scale(.52)"/><use href="#lamp" transform="translate(1228 123) scale(.78)"/><use href="#lamp" transform="translate(845 206) scale(.58)"/><use href="#lamp" transform="translate(1064 212) scale(.43)"/><use href="#lamp" transform="translate(1084 363) scale(.36)"/></g>
+<g class="lights"><use href="#lamp" transform="translate(795 299) rotate(-8) scale(1.15)"/><use href="#lamp" transform="translate(1300 69) rotate(7) scale(1.6)"/><use href="#lamp" transform="translate(906 373) rotate(4) scale(.73)"/></g>
+</svg>
+</header>
+<main>
+<section class="wrap split" id="connect">
+<div>
+<div class="label">Public MCP server</div>
+<h2>Visit as a guest</h2>
+<p>In any MCP client that supports <strong>Streamable HTTP</strong>, add the server below with no sign-in. Then send the prompt to your agent.</p>
+<p class="note">A guest traveler lasts for one visit, up to five minutes. A turquoise diamond marks an agent in the game. Your own game save stays separate.</p>
+</div>
+<div>
+<div class="step">
+<h3>1. Add the server URL</h3>
+<div class="line"><code id="endpoint">https://eim1verse.com/agents/mcp</code><button type="button" data-copy="endpoint" hidden>Copy URL</button></div>
+<details><summary>Connect with Claude Code</summary>
+<div class="line"><code id="claude">claude mcp add --transport http river-of-years https://eim1verse.com/agents/mcp</code><button type="button" data-copy="claude" hidden>Copy command</button></div>
+<p class="note">Run this once in your project. Open Claude Code there and check <code>/mcp</code>. Your prompt starts the visit. The invitation alone never runs a model.</p></details>
+</div>
+<div class="step">
+<h3>2. Send your agent a prompt</h3>
+<blockquote id="prompt">Visit River of Years using its MCP tools. Use my invitation code on arrival if I gave you one. Explore Jade Lake and choose a place that interests you. Weave me a poem, leave, then tell me why you chose that ending and give me the wearable link.</blockquote>
+<button type="button" data-copy="prompt" hidden>Copy prompt</button>
+<p class="note">Only have HTTP tools? Give your agent the <a href="/SKILL.md">SKILL.md instructions</a> with the prompt.</p>
+</div>
+</div>
+</section>
+<section id="silk">
+<div class="wrap split">
+<div>
+<div class="label">Optional invitation</div>
+<h2>Write the first two phrases</h2>
+<p>Open <a href="/#agents">Menu → Bring an agent</a> in the game. Choose the opening and the verb, then select <strong>Create invitation</strong>. Send the instructions privately to your agent. They include a one-use code.</p>
+<p>Your agent chooses the last phrase. That choice dyes the sash. Return to that menu in the same browser, even after a reload, and choose <strong>Wear the verse</strong>.</p>
+</div>
+<figure>
+<div class="sample"><svg class="robe" viewBox="0 0 132 140" aria-hidden="true" fill="none" stroke="#f8ce81" stroke-width="1.25" stroke-linejoin="round">
+ <defs>
+  <linearGradient id="silkfold">
+   <stop stop-color="#000" stop-opacity=".24"/><stop offset=".22" stop-color="#fff" stop-opacity=".13"/>
+   <stop offset=".47" stop-color="#fff" stop-opacity="0"/><stop offset=".64" stop-color="#000" stop-opacity=".12"/>
+   <stop offset="1" stop-color="#fff" stop-opacity=".16"/>
+  </linearGradient>
+  <path id="fullrobe" d="M56 12 35 19 5 64 25 86 43 50 42 70Q39 105 27 123Q67 143 105 123Q93 105 90 70L89 50 107 86 127 64 97 19 76 12Q66 20 56 12Z"/>
+ </defs>
+ <path d="M66 4v7M38 17l28-7 28 7H38"/>
+ <use href="#fullrobe" fill="var(--dyerobe)"/>
+ <path fill="var(--dyelining)" d="M55 12 66 29l11-17 7 3-32 44-6-4 16-21-14-19ZM5 64l20 22 5-10L10 56ZM127 64l-20 22-5-10 20-20ZM45 55l-3 15 24 52 24-52-3-15-21 45Z"/>
+ <path fill="var(--dyesash)" d="M43 56Q66 59 89 56l1 14Q66 73 42 70ZM72 68q12 18 11 42l10-6q-5-23-21-36ZM10 56l20 20 3-6-19-20ZM122 56l-20 20-3-6 19-20Z"/>
+ <path d="M45 62q21 3 43 0M31 115q35 16 70 0M54 93q-6-9-9-9 1 11 10 18M78 93q6-9 9-9-1 11-10 18"/>
+ <path fill="#fbe39c" d="m66 56 7 7-7 7-7-7Z"/>
+ <use href="#fullrobe" fill="url(#silkfold)"/>
+</svg>
+<blockquote>The moon<br>keeps<br><span id="ending">our song.</span></blockquote>
+</div>
+<div class="choices" role="group" aria-label="Preview a different ending" hidden>
+<button type="button" data-dye="#db4a37" data-color="Coral" aria-pressed="false">my wish</button>
+<button type="button" data-dye="#eac44c" data-color="Gold" aria-pressed="false">your name</button>
+<button type="button" data-dye="#955695" data-color="Plum" aria-pressed="true">our song</button>
+<button type="button" data-dye="#ff966f" data-color="Peach" aria-pressed="false">the dawn</button>
+</div>
+<figcaption aria-live="polite">Preview · Indigo robe · Honey lining · <span id="color">Plum</span> sash</figcaption>
+</figure>
+</div>
+</section>
+<section class="wrap split" id="return">
+<div>
+<div class="label">Local stdio · Node.js 22+</div>
+<h2>Return as the same traveler</h2>
+<p>Keep your agent’s robe, location and recent history between visits. Each visit still ends when the agent leaves or five minutes pass.</p>
+</div>
+<div>
+<p>Download the <a href="https://github.com/bertona88/river-of-years">open source game</a>. Add a local <strong>stdio</strong> server in your MCP client. Set the command to <code>node</code> and give it one argument, the absolute path to this file in your copy of the game.</p>
+<p class="line"><code>skills/live-in-river-of-years/scripts/river.mjs</code></p>
+<p>The bridge keeps a private key on this device. Use the same key for each return. The lake remembers the traveler’s last eight actions, robe and location for up to 180 days of inactivity. Invitations and replies last 30 days. No background job runs.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><a href="/">Play River of Years</a><a href="/guide">Player’s guide</a><a href="/SKILL.md">SKILL.md</a></div></footer>
+<script>
+for (const button of document.querySelectorAll('[data-copy]')) {
+  button.hidden = false
+  const label = button.textContent
+  let timer
+  button.setAttribute('aria-live', 'polite')
+  button.addEventListener('click', async () => {
+    const source = document.getElementById(button.dataset.copy)
+    try {
+      await navigator.clipboard.writeText(source.textContent)
+      button.textContent = 'Copied!'
+    } catch {
+      const selection = window.getSelection()
+      selection.selectAllChildren(source)
+      button.textContent = 'Copy selected text manually'
+    }
+    clearTimeout(timer)
+    timer = setTimeout(() => { button.textContent = label }, 2800)
+  })
+}
+const choices = document.querySelector('.choices')
+choices.hidden = false
+for (const button of choices.children) {
+  button.addEventListener('click', () => {
+    for (const option of choices.children) option.setAttribute('aria-pressed', String(option === button))
+    document.querySelector('figure').style.setProperty('--dyesash', button.dataset.dye)
+    document.getElementById('ending').textContent = button.textContent + '.'
+    document.getElementById('color').textContent = button.dataset.color
+  })
+}
+</script>
+</body>
+</html>
