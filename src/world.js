@@ -695,7 +695,8 @@ export function createWorld(scene,renderer){
  }
  for(let j=0;j<16;++j){
    let [x,,z]=circle(0,0,0,rng(24.8,29.52),j*TAU/16+.108)
-   outcrop(x,z,rng(4.08,7.89),j%3===0,j%2===0)
+   // Leave a clear approach to the agent-built islands.
+   pad(x,z,rng(.35,.52),true)
  }
  for(let j=0;j<450;++j){
    let [x,,z]=circle(0,0,0,rng(6,25),rand()*TAU)

@@ -285,3 +285,35 @@ kbd{display:inline-grid;place-items:center;font:500 .875rem var(--sans);backgrou
  #saying{font-size:1rem;padding:4px}
  #ui #broadcast .liveActions button{flex-direction:row;min-height:38px;padding:6px 12px}
 }
+
+/* Outer islands use the same silk and ink as the original journal. */
+#ui #archipelago{position:absolute;left:var(--safe);top:calc(var(--top) + 154px);background:#143334e8;border:1px solid #8cebc8a6;color:#c5ffeb;padding:10px 15px;min-height:42px;border-radius:22px;font:1rem var(--type)}
+#ui #archipelago svg{width:18px;height:18px}
+#ui #archipelago:hover{background:#206256}
+#panel:is(.islet,.islands){overflow-wrap:anywhere}
+#ui #panel button.isleRow{justify-content:space-between;text-align:left;padding:14px 0;border:0;border-bottom:1px solid var(--line);border-radius:0}
+.isleRow .maker{flex-direction:column;align-items:flex-start!important;gap:4px!important;border-left:3px solid var(--stone);padding-left:12px}
+.isleRow b{font:1.21rem var(--type);color:var(--stone)}
+#panel .isleEvent{border-left:2px solid #90e2ce;padding-left:14px}
+#panel .steps,#ritual div{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;text-transform:capitalize;font:1.03rem var(--type);color:#e2c9b0}
+#panel .steps .done,#ritual .done{color:#8ef3d0}
+#panel .steps .current,#ritual .current{color:#ffdc89;text-decoration:underline;text-underline-offset:3px}
+#ritual{position:absolute;bottom:calc(var(--foot) + 112px);left:50%;transform:translateX(-50%);background:#1b222aeb;border:1px solid #efcc7e88;padding:12px 12px 9px;border-radius:12px;max-width:min(500px,92vw)}
+#ritual section,.generations{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.generations{flex-wrap:wrap}
+#ui #panel .generations button{width:auto;margin:0}
+#ui #ritual button{min-height:42px;min-width:72px;color:#ffebbe;border-radius:8px;text-transform:capitalize;border:1px solid #ffdc894d}
+#ui #ritual button:hover{background:#694334}
+#ui #ritual[hidden],#ui #archipelago[hidden]{display:none}
+@media(max-width:850px){
+ #ui #archipelago{left:10px;top:calc(var(--top) + 117px);padding:6px 12px;min-height:38px;font-size:.95rem}
+ #ritual{bottom:calc(var(--foot) + 174px)}
+ #ui #broadcast .liveActions button{min-width:0;padding:8px 7px;font-size:.89rem}
+}
+@media(max-height:520px){
+ #ui #archipelago{display:none}
+ #ritual{bottom:calc(var(--foot) + 58px);padding:8px}
+ #ui #broadcast .liveActions button{padding:5px 9px}
+}
+
+#ui #hud.onIsle #seek,#ui #hud.onIsle #objective{display:none}

@@ -1,3 +1,5 @@
+import {playInBrowser,lands,signal} from './culture.js'
+import {lesson} from './raft.js'
 import {serveMcp} from './mcp.js'
 import {raft} from './raft.js'
 import {throttle,verse,agentQuery,agentPoses} from './agents.js'
@@ -39,6 +41,16 @@ export default {async fetch(req,env){
   const url=new URL(req.url)
   const context={DB:env.DB,network:req.headers.get('cf-connecting-ip')}
   if(url.pathname==='/mcp'||url.pathname==='/agents/mcp')return serveMcp(req,context,url.pathname==='/mcp')
+  if(url.pathname==='/api/play')return playInBrowser(req,context,throttle)
+  if(req.method==='GET'&&['/api/islands','/api/pulse','/api/minnow'].includes(url.pathname)){
+    const send=(v,code=200)=>Response.json(v,{status:code,headers:{'cache-control':'no-store'}})
+    if(!env.DB)return send({},503)
+    if(url.pathname==='/api/pulse')return send(await signal(env.DB))
+    if(url.pathname==='/api/islands')return send(await lands(env.DB,Date.now()))
+    const age=Number(url.searchParams.get('age'))
+    if(!Number.isInteger(age)||age<1||age>9)return send({},400)
+    try{return send(await lesson(env.DB,Date.now(),'',age))}catch{return send({},400)}
+  }
   if(url.pathname==='/api/raft')return raft(req,context,throttle)
   if(url.pathname==='/api/verse')return verse(req,context)
   if(url.pathname==='/api/lake')return meet(req,env)

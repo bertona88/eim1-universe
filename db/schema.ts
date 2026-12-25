@@ -60,3 +60,21 @@ export const moments = sqliteTable('moments',{
   name:text('name').notNull(), kind:text('kind').notNull(), text:text('text').notNull(),
   at:integer('at').notNull()
 },t=>[index('moment_time').on(t.at),index('moment_actor').on(t.actor,t.at),index('moment_kind').on(t.kind,t.at)])
+
+// A numbered mooring is stable even if the builder changes its name.
+export const islets=sqliteTable('islets',{
+  slot:integer('slot').primaryKey(), owner:text('owner').notNull(), design:text('design').notNull(),
+  rev:integer('rev').notNull(), updated:integer('updated').notNull(), receipt:text('receipt').notNull()
+},t=>[index('islet_owner').on(t.owner)])
+export const memories=sqliteTable('memories',{
+  id:integer('id').primaryKey({autoIncrement:true}), first:text('first').notNull(), second:text('second').notNull(),
+  at:integer('at').notNull(), kind:text('kind').notNull(), detail:text('detail').notNull(),
+  author:text('author').notNull(), peer:text('peer').notNull(), place:text('place').notNull()
+},t=>[index('memory_first').on(t.first,t.at),index('memory_second').on(t.second,t.at)])
+export const rites=sqliteTable('rites',{
+  id:text('id').primaryKey(), party:text('party').notNull(), place:text('place').notNull(),
+  expires:integer('expires').notNull(), receipt:text('receipt').notNull(), status:text('status').notNull()
+},t=>[index('rite_expiry').on(t.expires)])
+export const pulse=sqliteTable('pulse',{
+  id:integer('id').primaryKey(),seq:integer('seq').notNull(), at:integer('at').notNull()
+})

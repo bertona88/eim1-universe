@@ -88,7 +88,7 @@ export function visit({game,scene,camera,THREE,createPerson}){
       }
       if(pose.ceremony && pose.ceremony>lastCeremony){
         lastCeremony=pose.ceremony
-        game.wedding?.(pose.venue)
+        game.wedding?.(pose.venue,pose.circle)
       }
       if(pose.dance&&!guest.pose?.dance)game.invite?.(pose.x,pose.z)
       guest.pos.set(pose.x,pose.y,pose.z);guest.pose=pose

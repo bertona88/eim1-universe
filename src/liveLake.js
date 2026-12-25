@@ -22,7 +22,7 @@ export function liveLake({THREE,camera,ui,open,endPanel,notify,btn,ico,fx,mode,b
  ${btn('backLake',ico('close')+'<span>Back to game</span>')}</div>
  <div id="castTags"></div>
  <div class="liveFoot"><div id="saying" aria-live="polite"></div><div class="liveActions">
- ${btn('roster',ico('eye')+'<span>Residents</span>')}${btn('lights',ico('lantern')+'<span>Lanterns</span>')}${btn('goDance',ico('dance')+'<span>Join dance</span>')}
+ ${btn('roster',ico('eye')+'<span>Residents</span>')}${btn('islands',ico('pin')+'<span>Islands</span>')}${btn('lights',ico('lantern')+'<span>Lanterns</span>')}${btn('goDance',ico('dance')+'<span>Join dance</span>')}
  </div></div></section>`)
  $('[data-a=backLake]').setAttribute('aria-label','Back to game')
  function show(id=''){
@@ -75,7 +75,7 @@ export function liveLake({THREE,camera,ui,open,endPanel,notify,btn,ico,fx,mode,b
  }
  function lights(){
    const m=lake?.minnow,list=lake?.lanterns||[]
-   const verse=m?.verse?'<h3>Minnow · Age '+m.age+'</h3><p>“'+esc(m.verse)+'”</p>'+note('The paper koi remixes words from '+m.learned+' completed lantern'+(m.learned===1?'':'s')+'.'):note('Two travelers light a lantern together. Minnow, the paper koi, learns from each completed verse.')
+   const verse=m?.verse?'<h3>Minnow · Age '+m.age+'</h3><p>“'+esc(m.verse)+'”</p>'+note(m.learned+(m.learned===1?' shared verse · ':' shared verses · ')+m.vocabulary+' words')+btn('minnow-'+m.age,'Listen across generations'):note('Two travelers light a lantern together. Minnow, the paper koi, learns from each completed verse.')
    modal('Lanterns',list.length+' on the water',btn('firstLine','Float a first line','gold')+group(btn('inviteLake','Copy invitation')+btn('walkRaft','Step onto the raft'))+verse+
      (offline?note('Reconnecting to the lake…'):'')+list.map(card).join(''))
  }
@@ -121,7 +121,19 @@ export function liveLake({THREE,camera,ui,open,endPanel,notify,btn,ico,fx,mode,b
      if(status?.isConnected)status.textContent=msg;else notify(msg,5)
    }finally{pending=false;if(button)button.disabled=false}
  }
+ async function sing(age){
+   modal('Minnow','The paper koi','<p id="fishVerse">Listening…</p><div class="generations">'+(lake?.minnow?.ages||[]).map((count,i)=>btn('minnow-'+(i+1),'Age '+(i+1),age===i+1?'gold':'')).join('')+'</div>'+note('Each generation learns which words follow one another in more of the lake’s paired poems.')+btn('lights','Back to lanterns'))
+   const target=$('#fishVerse')
+   try{
+     const r=await fetch('/api/minnow?age='+age)
+     if(!r.ok)throw Error()
+     const m=await r.json()
+     target.textContent=m.verse
+     if(target.isConnected)$('#lakeStatus').textContent=m.learned+(m.learned===1?' shared verse · ':' shared verses · ')+m.vocabulary+' words'
+   }catch{target.textContent='The lake changed. Reopen Lanterns to listen again.'}
+ }
  function handle(a){
+   if(a.startsWith('minnow-')){sing(+a.slice(7));return true}
    if(a==='watchLake')show()
    else if(a==='backLake'){version++;back()}
    else if(a==='roster')roster()
@@ -150,6 +162,7 @@ export function liveLake({THREE,camera,ui,open,endPanel,notify,btn,ico,fx,mode,b
      el=document.createElement('button');el.className='castTag';el.dataset.a='follow-'+p.id
      el.textContent=p.traveler;$('#castTags').append(el);tags.set(p.id,el)
     }
+    if(el.textContent!==p.traveler)el.textContent=p.traveler
     vec.set(p.x,p.y+2.55,p.z).project(camera)
     const x=(vec.x+1)*innerWidth/2,y=(1-vec.y)*innerHeight/2
     el.hidden=vec.z>1||vec.z<0||x<47||x>innerWidth-47||y<115||y>innerHeight-115||used.some(([u,v])=>Math.abs(u-x)<104&&Math.abs(v-y)<34)
@@ -188,7 +201,7 @@ export function liveLake({THREE,camera,ui,open,endPanel,notify,btn,ico,fx,mode,b
   }
   if(!watch)return
   const wide=Math.max(1,Math.min(1.54,.70/camera.aspect)),r=(actor?4.3:8.8)*wide
-  target.lerp(vec.set(actor?.x??7,actor?1.1:1.38,actor?.z??10),1-Math.exp(-dt*5))
+  target.lerp(vec.set(actor?.x??7,actor?actor.y+1.1:1.38,actor?.z??10),1-Math.exp(-dt*5))
   const a=az+(quiet?0:Math.sin(t*.14)*.09)
   cam.set(Math.sin(a)*r*Math.cos(elev),Math.sin(elev)*r,Math.cos(a)*r*Math.cos(elev))
   camera.position.copy(target).add(cam);camera.lookAt(target);camera.updateMatrixWorld()

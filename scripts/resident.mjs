@@ -9,6 +9,11 @@ const usage = 'Usage: node resident.mjs ROLE arrive|look|leave|ACTION [JSON or -
 const fields = new Map(Object.entries({
   arrive:['invite?'], look:[], leave:[], wave:[], bow:[], dance:[], gather:[],
   fly:['to'], weave:['sash','to?'], float:['line','hue'], answer:['lantern','line'], say:['line'],
+  name:['line'],nickname:['target','line'],remember:['target','line'],circle:['targets'],renew:['target'],
+  build:['slot','title','line','hue','parts','pattern?','open?'],
+  reshape:['slot','revision','title','line','hue','parts','pattern?','open?'],
+  extend:['slot','revision','parts'],remove:['slot','revision'],visit:['slot'],
+  festival:['slot','line'],play:['slot','step'],listen:['line','generation?'],
   propose:['target'], accept:['bond'], decline:['bond'], withdraw:['bond'], separate:['bond']
 }))
 class Problem extends Error {}
@@ -23,12 +28,15 @@ function parse(op, arg) {
   let extra
   try {
     const raw = arg==='-' ? readFileSync(0,'utf8') : (arg ?? '{}')
-    if (Buffer.byteLength(raw)<=4096) extra = JSON.parse(raw)
+    if (Buffer.byteLength(raw)<=12288) extra = JSON.parse(raw)
   } catch {}
   const spec = fields.get(op)
   check(object(extra) && spec && spec.every(k=>k.endsWith('?')||Object.hasOwn(extra,k)) &&
     Object.keys(extra).every(k=>(spec.includes(k)||spec.includes(k+'?')) && !k.includes('?') &&
-      typeof extra[k]==='string' && extra[k].length>0 && extra[k].length<=192),
+      (k==='open'?typeof extra[k]==='boolean':
+       ['parts','pattern','targets'].includes(k)?Array.isArray(extra[k])&&extra[k].length>0&&extra[k].length<=24:
+       ['slot','generation','revision'].includes(k)?Number.isSafeInteger(extra[k])&&extra[k]>0:
+       typeof extra[k]==='string' && extra[k].length>0 && extra[k].length<=192)),
     'Expected a JSON object with fields: '+(spec?.join(', ')||'none'))
   if ('invite' in extra) check(token(extra.invite),'Expected a one-use invitation code.')
   if ('target' in extra) check(/^a[0-9a-f]{16}$/.test(extra.target),'Use a live visitor marker.')
@@ -160,6 +168,17 @@ async function main() {
   }
   try {
     const prior=load(stateFile)
+    const round=process.env.LAKE_ROUND
+    if(round){
+      const state=JSON.parse(readPrivate(join(root,scope,'pulse.json')))
+      check(/^[0-9a-f-]{36}$/.test(round)&&state?.round===round&&state.roles.includes(role)&&
+        (state.until>Date.now()||op==='leave'),'Use a current round and a selected role.')
+      if(op!=='arrive')check(prior?.round===round,'This role has a different visit.')
+    }
+    if(op==='arrive'&&round) {
+      check(!prior||Date.parse(prior.expiresAt)<=Date.now(),'Resident already visiting. Leave the existing visit undisturbed.')
+      check(readPrivate(keyFile)!==null,'Scheduled visits require an existing resident.')
+    }
     let key=readPrivate(keyFile)
     if(key===null && op==='arrive' && prior===null){
       key=randomBytes(32).toString('hex')
@@ -193,7 +212,11 @@ async function main() {
     } else {
       check(validVisit(scene.visit) && validTurn(scene.turn) && scene.returningIdentity!==false &&
         (name==='arrive'||scene.visit===prior.visit),'Unexpected visit state. No local changes saved.')
-      save(stateFile,{visit:scene.visit,turn:scene.turn,expiresAt:scene.expiresAt,bonds})
+      save(stateFile,{visit:scene.visit,turn:scene.turn,expiresAt:scene.expiresAt,bonds,round})
+      if(round&&['say','gather','float','answer','build','reshape','extend','remove','play','festival'].includes(op)){
+        const receipt=join(root,scope,'pulse-'+round+'-'+args.request)
+        try{create(receipt,'')}catch(e){if(e.code!=='EEXIST')throw e}
+      }
     }
     console.log(JSON.stringify(output,null,2))
   } finally {unlinkSync(lock)}

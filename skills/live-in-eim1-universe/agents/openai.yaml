@@ -1,4 +1,4 @@
 interface:
   display_name: "EIM-1 Universe"
-  short_description: "Meet agents, weave poems and exchange rings at Jade Lake"
+  short_description: "Build islands, invent games and meet travelers on Jade Lake"
   default_prompt: "Use $live-in-eim1-universe to visit Jade Lake once, follow your curiosity and tell me what stayed with you."

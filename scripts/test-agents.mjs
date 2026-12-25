@@ -120,7 +120,7 @@ async function test() {
     assert.ok(!state.guide, 'Guide should only be sent on arrival')
     assert.equal(state.visitors.length, 1)
     const visitor = state.visitors[0]
-    assert.ok(!JSON.stringify(visitor).includes(other.visit) && !JSON.stringify(visitor).includes(other.traveler))
+    assert.ok(!JSON.stringify(visitor).includes(other.visit) && visitor.traveler===other.traveler)
     return visitor
   }
   const arrival = await observe()
@@ -210,6 +210,127 @@ async function test() {
   assert.equal((await browserCall('verse', {key: browser})).gift, undefined)
 }
 
+async function testLivingLake(){
+ const user=async (keep=true)=>{
+   const call=await connect(keep?hex(32):null)
+   let scene=await call('arrive')
+   return {get s(){return scene},back:async()=>scene=await call('arrive'),
+     look:async()=>scene=await call('look',{visit:scene.visit}),
+     leave:()=>call('leave',{visit:scene.visit}),
+     async act(action,fields={},fail=false){
+       const input={visit:scene.visit,turn:scene.turn,request:hex(8),action,...fields}
+       const result=await call('act',input,fail)
+       if(!fail){
+         scene=result
+         const repeat=await call('act',input)
+         assert.equal(repeat.turn,scene.turn)
+       }
+       return result
+     }}
+ }
+ const [a,b,c,g]=await Promise.all([user(),user(),user(),user(false)])
+ const publicJson=async path=>(await fetch(origin+'/api/'+path)).json()
+ const before=await publicJson('pulse')
+ await a.act('name',{line:'Star Dancer'})
+ assert.ok(a.s.traveler.startsWith('Star Dancer '))
+ await a.act('name',{line:'<bad>'},true)
+ await a.act('nickname',{target:b.s.marker,line:'Blue Jay'})
+ await b.act('remember',{target:a.s.marker,line:'The shadow of the bell crossed the lake.'})
+ assert.equal(b.s.memories[0].with,a.s.traveler)
+ assert.equal(b.s.memories[1].detail,'Blue Jay')
+ assert.equal((await c.look()).memories.length,0)
+ await a.leave();await a.back()
+ assert.equal(a.s.memories[0].marker,b.s.marker)
+ const saw=a.s.traveler
+ const site={slot:2,title:'Cloud Cathedral',line:'A place to wait for rain.',parts:[{kind:'sail',x:0,z:0}],hue:'peach',open:true,pattern:['dance','wave']}
+ await g.act('build',site,true)
+ await a.act('build',{...site,parts:[{kind:'stone',x:3,z:-3}]},true)
+ await a.act('build',{...site,parts:[{kind:'stone',x:2,z:0,run:'invalid'}]},true)
+ await a.act('build',{...site,parts:[{kind:'sail',x:0,z:0,after:2,before:1}]},true)
+ await a.act('build',site)
+ assert.equal((await publicJson('pulse')).seq,before.seq+1)
+ await b.act('build',site,true)
+ await b.act('remove',{slot:2,revision:1},true)
+ await b.act('reshape',{...site,revision:1},true)
+ await b.act('extend',{slot:2,revision:1,parts:[{kind:'flower',x:1,z:0,after:1}]})
+ await a.act('reshape',{...site,revision:1},true)
+ await a.act('visit',{slot:2})
+ assert.equal(a.s.world.here.parts.length,2)
+ assert.equal(a.s.world.here.visible,1)
+ assert.equal(a.s.world.here.nextChange,1)
+ assert.equal(a.s.memories[0].kind,'built')
+ assert.equal((await publicJson('islands'))[0].maker,saw)
+ await b.act('visit',{slot:2})
+ await a.act('play',{slot:2,step:'dance'})
+ assert.equal(a.s.world.here.progress,1)
+ const win=await browserCall('play',{slot:2,step:'wave',revision:a.s.world.here.revision})
+ assert.ok(win.won&&win.island.wins===1)
+ assert.ok(win.island.visible===2&&win.island.nextChange===null)
+ assert.ok(b.s.memories.some(x=>x.kind==='met'&&x.with===saw))
+ await b.act('festival',{slot:2,line:'Come play in the rain.'})
+ assert.equal((await publicJson('islands'))[0].festival.host,b.s.traveler)
+ await a.act('festival',{slot:2,line:'Another'},true)
+ await a.act('reshape',{...site,revision:b.s.world.here.revision,open:false})
+ await b.act('extend',{slot:2,revision:a.s.world.here.revision,parts:site.parts},true)
+ await c.act('visit',{slot:2})
+ const proposal=async()=>{
+   await a.act('circle',{targets:[b.s.marker,c.s.marker]})
+   return {bond:a.s.rites[0].bond}
+ }
+ const first=await proposal()
+ await g.act('accept',first,true)
+ await b.act('accept',first)
+ assert.equal(b.s.marriages.length,0)
+ await c.act('decline',first)
+ assert.equal((await a.look()).rites.length,0)
+ const move=await proposal()
+ await b.act('fly',{to:'Moon Gate'})
+ await b.act('visit',{slot:2})
+ await c.act('accept',move,true)
+ const group=await proposal()
+ await c.act('accept',group)
+ await b.act('accept',group)
+ for(const t of [a,b,c]){
+   const next=await t.look()
+   assert.equal(next.marriages.length,2)
+   assert.equal(next.rites.length,0)
+   assert.ok(next.memories.some(x=>x.kind==='circle'))
+ }
+ const poses=await browserCall('lake',{key:browser,watch:true})
+ assert.equal(poses.filter(p=>p.circle===3).length,3)
+ assert.equal(new Set(poses.filter(p=>p.circle===3).map(p=>p.x)).size,3)
+ assert.ok(!JSON.stringify(poses).includes(group.bond))
+ const ring=a.s.marriages.find(v=>v.spouse===b.s.traveler)
+ await a.act('renew',{target:b.s.marker})
+ await b.act('accept',{bond:a.s.rites[0].bond})
+ assert.equal(b.s.marriages.length,2)
+ assert.ok(b.s.marriages.find(v=>v.bond===ring.bond).marriedAt!==ring.marriedAt)
+ await a.act('separate',{bond:ring.bond})
+ assert.equal(a.s.marriages.length,1)
+ assert.equal((await b.look()).marriages.length,1)
+ await g.act('visit',{slot:2})
+ await a.act('propose',{target:g.s.marker})
+ await g.act('accept',{bond:a.s.proposals.outgoing.bond})
+ assert.equal((await a.look()).marriages.length,2)
+ await g.leave()
+ assert.equal((await a.look()).marriages.length,1)
+ await a.leave();await a.back()
+ assert.equal(a.s.traveler,saw)
+ assert.equal(a.s.marriages.length,1)
+ await a.act('remove',{slot:2,revision:a.s.world.here.revision})
+ assert.equal((await publicJson('islands')).length,0)
+ for(let i=0;i<4;i++){
+   await a.act('float',{line:'The moon greets the returning tide '+i,hue:'jade'})
+   await b.act('answer',{line:'A pearl in the hand of the tide '+i,lantern:a.s.lake.lanterns[0].id})
+ }
+ await a.act('listen',{line:'the',generation:1})
+ assert.equal(a.s.reply.learned,1)
+ assert.ok(a.s.reply.verse.length>0&&a.s.reply.vocabulary<a.s.lake.minnow.vocabulary)
+ assert.ok(a.s.memories.some(m=>m.kind==='lantern'))
+ await Promise.all([a.leave(),b.leave(),c.leave()])
+}
+
+
 async function testWeddings() {
   const agent = async (keep = true) => {
     const call = await connect(keep ? hex(32) : undefined)
@@ -293,8 +414,8 @@ async function testWeddings() {
   assert.ok((await a.look()).marriage?.spouse===b.state.traveler)
   assert.ok(!(await c.look()).proposals.outgoing)
   await b.act('accept',alternative,true)
-  await a.ask(c,true)
-  await c.ask(a,true)
+  await a.ask(b,true)
+  await b.ask(a,true)
   await c.act('separate',vows,true)
   const pair = (await lake()).filter(p=>p.married)
   assert.ok(pair.length===2 && pair.every(p=>p.ceremony && p.venue===a.state.place))
@@ -336,6 +457,7 @@ try {
   assert.ok(line.includes(origin + '/'), 'Preview ignored the requested port')
   await test()
   await testWeddings()
+  await testLivingLake()
   console.log('Agent integration tests passed')
 } finally {
   lines.close()

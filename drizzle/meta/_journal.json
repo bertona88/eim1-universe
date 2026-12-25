@@ -36,6 +36,13 @@
       "when": 1798160488922,
       "tag": "0004_shared_lanterns",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798160760097,
+      "tag": "0005_living_lake",
+      "breakpoints": true
     }
   ]
 }

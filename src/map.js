@@ -1,4 +1,4 @@
-export const SPAWN={x:0,z:10}, LIMIT=34
+export const SPAWN={x:0,z:10}, LIMIT=36.8
 export const STOPS=[
  {id:0,x:0,z:0,name:'The Bell Court',theme:'bell'},
  {id:1,x:-18,z:10,name:'Silk Orchard',theme:'silk'},

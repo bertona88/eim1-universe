@@ -1,3 +1,4 @@
+import {islandLife} from './islands.js'
 import {liveLake} from './liveLake.js'
 import {inviteCode,shareLink} from './share.js'
 import {makeDanceRipple} from './ripple.js'
@@ -22,7 +23,7 @@ const years=()=>data.time/60, age=()=>clamp(years()%60/60,0,1), year=()=>Math.fl
 const chapter=()=>CHAPTERS.filter(c=>years()>=60*c[0]).length
 const canWear=i=>i<7?i<=unlocked():i-7<chapter()
 const palette=()=>data.coat===-1?data.customRobe:PALETTES[data.coat]?.[1]||null
-const ground=({x,z})=>world.height(x,z)
+const ground=q=>isles.height(q)??world.height(q.x,q.z)
 let yaw=data.yaw,pitch=.18,dist=4.85, altitude=0,vel=0,gliding=false, walkTo=-1
 let now=0,dancing=false,gesture='',gestureEnd=0,showEnd=0,festival=0, speed=0, nearest=-1, target=-1, hidden=false,audio=false,joyX=0,joyY=0
 let guideNext=false,toastUntil=0, saveAt=0, stepAt=0, hudKey='',mode='',task=null,pressed=new Set(),drag=null,jump=false,jumpHeld=0,online=0,agents=0
@@ -127,12 +128,21 @@ const lake=liveLake({THREE,camera,ui,open,endPanel,notify,btn,ico,fx,mode:()=>mo
    const x=7+(Math.random()-.5)*2
    p.set(x,0,12.85);root.rotation.y=Math.PI;save()
  },dance:()=>dance(true)})
+const isles=islandLife({T:THREE,scene,ui,p,open,endPanel,btn,ico,lake,notify,mode:()=>mode,
+ travel(spot){
+   walkTo=-1;altitude=vel=speed=0;guideNext=false;dancing=false;gestureEnd=0
+   const r=Math.hypot(spot.x,spot.z),x=spot.x/r,z=spot.z/r
+   p.set(spot.x-3.1*x,.46,spot.z-3.1*z);yaw=Math.atan2(-x,-z);pitch=.24;dist=6.9
+   root.rotation.y=Math.atan2(x,z);save()
+ },
+ perform(step,won){dancing=step==='dance';gesture=step;gestureEnd=now+1.6;if(won)festival=now+8}
+})
 const row=(a,t)=>'<div class="row"><span>'+a+'</span><b>'+t+'</b></div>'
 function menu(reset=false){
  open('menu','EIM-1 Universe','Valley guide',reset?'<p>Erase your years, friendships and keepsakes on this device?</p>'+btn('delete','Erase journey')+btn('menu','Cancel'):`
  <p>Carry one wish across seven islands. Follow the gold star or tap a name to fly there.</p>
  <a class="storyLink" href="/story" target="_blank" rel="noopener" aria-label="Read the story of EIM-1 Universe (opens in a new tab)">Read the story of EIM-1 Universe</a>
- ${btn('watchLake',ico('eye')+' Watch the lake')}
+ ${btn('watchLake',ico('eye')+' Watch the lake')+btn('islands',ico('pin')+' Agent islands')}
  ${btn('agents','<i class="agentMark" aria-hidden="true"></i> Bring an agent')}
  ${row(mobile?'Drag the stick':'W A S D · Arrow keys','Move')+row('Drag the view','Look around')+row(mobile?'Hold Fly':'Hold Space','Rise and glide')+row(mobile?'Tap a name':'E · Enter','Talk or travel')+row(mobile?'Dance':'X','Invite a crowd')+row(mobile?'Tap the map':'M · J · R','Map · Journal · Robes')}
  <p>One minute here is a year. After sixty years you grow young again. Your bonds and keepsakes stay. Progress saves on this device.</p>
@@ -152,7 +162,7 @@ function atlas(){
  return '<div id="atlas">'+map+pins+'<i title="You" style="left:'+u+'%;top:'+v+'%"></i></div>'
 }
 function map(){
- open('map','The seven islands','Travel by wind',atlas()+'<p class="note">The jade dot marks your place. Choose a keeper to fly there.</p>'+STOPS.map((s,i)=>btn('person'+i,'<span>'+ico(i<data.progress?'check':i===active()?'star':'pin')+s.name+'</span><em>'+PEOPLE[i][0]+' · '+Math.round(distance(pos(i)))+' m</em>',i===active()?'gold':'')).join(''))
+ open('map','The seven islands','Travel by wind',atlas()+btn('islands',ico('pin')+' Explore agent islands','gold')+'<p class="note">The jade dot marks your place. Choose a keeper to fly there.</p>'+STOPS.map((s,i)=>btn('person'+i,'<span>'+ico(i<data.progress?'check':i===active()?'star':'pin')+s.name+'</span><em>'+PEOPLE[i][0]+' · '+Math.round(distance(pos(i)))+' m</em>',i===active()?'gold':'')).join(''))
 }
 function book(){
  open('book','The river journal','Year '+year()+'  ·  '+data.round+(data.round===1?' wish released':' wishes released'),`
@@ -303,13 +313,14 @@ function home(){
  root.rotation.y=Math.PI;walkTo=-1;altitude=vel=0;save()
 }
 function interact(){
+ if(walkTo<0&&isles.where()){isles.here();return}
  if(walkTo>=0){seek();return}
  if(nearest>=0&&!guideNext){talk(nearest);return}
  seek()
 }
 function action(a){
  if(!a)return
- if(lake.handle(a))return
+ if(isles.handle(a)||lake.handle(a))return
  if(a.startsWith('person')){fly(+a.slice(6));return}
  if(a.startsWith('item')){choose(+a.slice(4));return}
  if(a.startsWith('coat')){
@@ -550,10 +561,11 @@ function hud(){
  const a=active(),dest=walkTo>=0?walkTo:a, inFlight=walkTo>=0
  const closest=STOPS.reduce((u,v)=>distance(u)<=distance(v)?u:v)
  const sea=SEASONS[Math.floor(years()*4)%4],y=year()
- const key=[Math.hypot(p.x-7,p.z-10)<4,a,nearest,guideNext,inFlight,dest,y,sea,closest.id,distance(closest)>6,online,agents,data.round].join('.')
+ const built=isles.where()
+ const key=[built?.title,Math.hypot(p.x-7,p.z-10)<4,a,nearest,guideNext,inFlight,dest,y,sea,closest.id,distance(closest)>6,online,agents,data.round].join('.')
  if(key!==hudKey){
   hudKey=key
-  $('#place').textContent=Math.hypot(p.x-7,p.z-10)<4?'Moon Raft':distance(closest)>6?'Jade Lake':closest.name
+  $('#place').textContent=built?built.place:Math.hypot(p.x-7,p.z-10)<4?'Moon Raft':distance(closest)>6?'Jade Lake':closest.name
   $('#season').innerHTML='Year '+y+' <i></i> '+sea
   const humans=online-agents
   $('#other').textContent=humans>0?humans+(agents?' player':' fellow traveler')+(humans===1?'':'s'):''
@@ -565,7 +577,7 @@ function hud(){
   const title=['Meet Lian','Find the weaver','Help the scribe','Follow the stars','Share a cup of tea','Catch the wind','Light the lantern'][a]||'A wish takes flight'
   $('#goal').innerHTML='<small>'+(a<0?'Festival of years':'Seven keepers   '+data.progress+' / 7')+'</small><b>'+title+'</b>'
   const el=$('#interact')
-  const txt=inFlight?'Land here':nearest>=0&&!guideNext?'Talk to '+PEOPLE[nearest][0]:a<0?'Festival':'Fly to '+PEOPLE[a][0]
+  const txt=inFlight?'Land here':built?'Island story':nearest>=0&&!guideNext?'Talk to '+PEOPLE[nearest][0]:a<0?'Festival':'Fly to '+PEOPLE[a][0]
   el.innerHTML=(mobile?ico(nearest>=0&&!guideNext?'talk':'star'):'<kbd>E</kbd>')+'<span>'+txt+'</span>'
  }
  if(!hidden&&!mode)labels()
@@ -587,6 +599,7 @@ let lastTime=0
 function tick(t,dt){
  const elapsed=lastTime&&!document.hidden?Math.min(.6,t-lastTime):0;lastTime=t
  now+=elapsed
+ isles.tick(t)
  if(!mode&&!lake.watching()){
   const before=year()
   data.time+=elapsed
@@ -606,6 +619,6 @@ function tick(t,dt){
  people(t,dt);wave(now,npcs,source);hud()
 }
 return {tick,invite,lake:lake.data,party:lake.party,cast:lake.cast,watching:lake.watching,
-  wedding(place){notify('Two agents exchanged rings · '+place,7)},
+  wedding(place,n){notify((n?n+' travelers celebrated together':'Two agents exchanged rings')+' · '+place,7)},
   online(n,agentCount=0){online=n;agents=agentCount},presence:()=>({x:p.x,y:p.y,z:p.z,yaw:root.rotation.y,action:currentAction,age:age(),colors:palette(),speed,dance:dancing})}
 }
