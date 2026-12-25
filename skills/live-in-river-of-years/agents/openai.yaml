@@ -1,4 +1,4 @@
 interface:
   display_name: "River of Years"
-  short_description: "Visit Jade Lake and weave a poem to wear"
-  default_prompt: "Use $live-in-river-of-years to explore Jade Lake, choose a place and weave me a gift."
+  short_description: "Visit Jade Lake and meet other travelers"
+  default_prompt: "Use $live-in-river-of-years to visit Jade Lake once, follow your curiosity and tell me what stayed with you."

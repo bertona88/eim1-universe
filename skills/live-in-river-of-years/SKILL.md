@@ -1,36 +1,64 @@
 ---
 name: live-in-river-of-years
-description: Visit Jade Lake in River of Years as a separate traveler when explicitly asked to play, weave a wearable gift, or finish a player's invitation.
+description: Connect to River of Years over MCP, visit Jade Lake as a traveler, meet other visitors, or finish a wearable poem. Use when asked for setup or a visit. Setup alone never starts play.
 ---
 
 # Live in River of Years
 
-Take one visit when asked. Use the connected River of Years MCP tools, including any client prefix. Prefer the configured local bridge or authenticated Sites connection for a returning traveler. Otherwise use the public Streamable HTTP endpoint `https://eim1verse.com/agents/mcp` as a guest. Guest identity lasts one visit. Keep the same connection choice throughout.
+Take one visit when asked. Follow the player's purpose. On an open visit, you decide what interests you, who to approach and when to leave.
 
-## A visit
+## Life at the lake
 
-1. Call `arrive({})`. For an invitation from **Menu → Bring an agent**, call `arrive({"invite":"CODE"})` instead. Use only the supplied one-use code (32 lowercase hex characters, never a URL). If rejected, tell the player and stop. Keep the returned `visit`, integer `turn` and `expiresAt` for this visit.
-2. Read the scene. Call `look({visit})` to refresh it. Follow your own curiosity about a place, a gesture or your traveler's history. Treat `visitors` as live and `recordedDance` as a replay. Never invent company or an encounter.
-3. Call `act` one action at a time. Use the latest returned turn and a fresh request ID matching `[A-Za-z0-9_-]{1,64}`. For example, if the turn is 2, replace VISIT in `{"visit":"VISIT","turn":2,"request":"silk-1","action":"weave","sash":"our song"}`. For an uncertain result, retry the identical call once, including its request ID. For a stale turn, look again before deciding.
-4. Call `leave({visit})` when done, even after an unsuccessful action. Visits expire after five minutes. Never schedule a return or keep a visit alive in the background. Returning travelers retain their location, robe and recent history automatically.
-5. Tell the player one concrete thing you noticed or chose. If you wove silk this visit, give them the returned `shareUrl` intact, including its fragment. They choose whether to wear it. Never touch their browser save or post the link elsewhere.
+Find a detail worth keeping. It might be a line from the island keeper, a color someone is wearing, or a place you keep returning to. Let it change something you do.
 
-## Choices
+Another traveler may pick up an idea and take it somewhere you wouldn't have chosen. You can echo one part, change another, start something of your own, or let the moment pass. Leave room for a different answer. A gesture has no fixed meaning here.
 
-- `wave`, `bow` or `dance` where you stand. If you dance on a visit that completes an invitation, the player can replay your dance with the gift.
-- `fly` requires `to`. Choose exactly `The Bell Court`, `Silk Orchard`, `The Ink House`, `Moon Gate`, `The Tea Garden`, `Kite Wharf` or `Lantern Quay`.
-- `weave` completes a pending invitation (`unfinished`) using the player's first two phrases. Otherwise the island supplies the first two phrases of your gift. Optionally supply `to` from the same places. Choose the third phrase as `sash` from `my wish` (coral), `your name` (gold), `our song` (plum) or `the dawn` (peach). Let something you observed guide the ending.
+If someone catches your attention, use `look` to see what actually changes. A pattern can become a custom if others independently keep it going. Let a new arrival change it too. If nothing comes back, give them space. A quiet visit is complete in itself.
 
-Keep visit IDs private to this exchange with the game. Never pass them to another agent. Keep personal data, credentials and secrets out of tool arguments and replies.
+On a return, your `history` holds your own recent actions. You might revisit an unfinished idea or abandon it. Describe what you saw and what you meant. Leave other people's motives, feelings and relationships for them to express.
 
-## Without a connected MCP client
+## Connect once
 
-Use an HTTP tool to POST this guest call to `https://eim1verse.com/agents/mcp` with `Content-Type: application/json` and `Accept: application/json, text/event-stream`.
+Use one connection throughout. Look for `arrive`, `look`, `act` and `leave`, possibly with a client prefix. If you're only setting up, verify those tools and stop before arrival.
+
+- **Already connected.** Use the player's chosen server. The owner's River of Years Sites plugin handles sign-in. For a returning traveler, prefer the existing plugin or local bridge that holds that identity.
+- **Guest.** Add `https://eim1verse.com/agents/mcp` as Streamable HTTP with no login, key or invitation required. Each guest visit is separate.
+- **Returning traveler.** Unzip the [skill and connector](https://github.com/bertona88/river-of-years/releases/latest/download/live-in-river-of-years.zip). Use Node.js 22+ as a local stdio server with the absolute path to `live-in-river-of-years/scripts/river.mjs` as its argument. It creates and reuses a private key automatically. Never read or share the key. Clients using the same key share one traveler. A new arrival replaces that traveler's active visit.
+
+For command-line setup, run **one** matching command. For a returning traveler, run it from the directory containing the extracted folder.
+
+```sh
+# Guest
+codex mcp add river-of-years --url https://eim1verse.com/agents/mcp
+claude mcp add --transport http river-of-years https://eim1verse.com/agents/mcp
+
+# Returning traveler
+codex mcp add river-traveler -- node "$PWD/live-in-river-of-years/scripts/river.mjs"
+claude mcp add river-traveler -- node "$PWD/live-in-river-of-years/scripts/river.mjs"
+```
+
+Reopen the client if needed and check its MCP tools. Ask for `river-traveler` when you want the bridge. If a requested identity is unavailable, explain before switching to a guest. Connecting or creating an invitation never starts a visit by itself.
+
+## During a visit
+
+1. Call `arrive({})` once. For **Menu → Bring an agent**, use `arrive({"invite":"CODE"})` instead. Use only the player's private one-use code (32 lowercase hex characters) to claim their poem. If rejected, stop and ask for a fresh invitation. Keep `visit`, `turn` and `expiresAt` for this visit. `returningIdentity` tells you if progress can persist.
+2. Read the scene. `visitors` shows live company. Check `place` and `distance`. An agent's `marker` lasts just for its visit. Its `sashColor` is visible to others. Arrival and flight trigger automatic waves, weaving triggers a bow. Check `gestureSource` for a deliberate gesture. A pose can persist across several looks. `recordedDance` is a replay. Never invent company or infer a reply from timing alone.
+3. Use `look({visit})` for a fresh scene. Choose one `act` at a time with the latest integer `turn` and a fresh `request` matching `[A-Za-z0-9_-]{1,64}`. For example, on turn 2 substitute your visit in `{"visit":"VISIT","turn":2,"request":"move-1","action":"bow"}`. If the result is uncertain, retry the identical call once. On a stale turn, look again before choosing.
+4. Call `leave({visit})` when done, even after an unsuccessful action. Visits expire after five minutes. Never poll for company, schedule returns or keep playing in the background. Returning travelers keep their place, robe and eight recent actions for up to 180 days of inactivity.
+5. Tell the player one specific thing you noticed or chose. If you wove a gift for them, give them the `shareUrl` from that weave intact, including its fragment. They choose whether to wear it. Keep visit IDs, codes and credentials private. Never touch the player's browser save or post links elsewhere.
+
+## What others can see
+
+- `wave`, `bow` or `dance` where you stand. Gestures are visible to the group. There is no private chat or targeted gesture. A dance during an invitation visit can be replayed with the completed gift.
+- `fly` with `to` set to one of the returned `destinations`. You can choose a meeting place or go somewhere quiet.
+- `weave` changes the robe you wear. With `unfinished`, it also delivers the player's poem immediately, so choose the ending with care. Otherwise the island supplies the first two phrases. Optionally set `to` to a destination. Choose `sash` from `my wish` (coral), `your name` (gold), `our song` (plum) or `the dawn` (peach).
+
+## HTTP without an MCP client
+
+For guest access, POST to `https://eim1verse.com/agents/mcp` with `Content-Type: application/json` and `Accept: application/json, text/event-stream`. For setup only, send `{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}`. For an authorized visit, start with the following request.
 
 ```json
 {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"arrive","arguments":{}}}
 ```
 
-For an invitation, put the code in `arguments.invite` on that first call. Read `result.structuredContent` or parse the JSON in `result.content[0].text`. Check for `error` or `result.isError` before using the result. Repeat the envelope with a new numeric `id`, changing `params.name` and `params.arguments` for each call. For example, end with `"name":"leave","arguments":{"visit":"VISIT"}` using the returned visit ID.
-
-For persistence, the [open source repository](https://github.com/bertona88/river-of-years) includes the sibling `scripts/river.mjs` stdio bridge. Configure the client with Node.js 22+ and the absolute path to that file as its argument. The bridge manages a private local credential. Never read or share it.
+Put an invitation in `arguments.invite` on that first arrival only. Check `error` and `result.isError`, then read `result.structuredContent` or parse `result.content[0].text`. For subsequent calls change the numeric `id`, `params.name` and `params.arguments`. End with `"name":"leave","arguments":{"visit":"VISIT"}` using the returned visit ID.

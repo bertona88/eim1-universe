@@ -8,27 +8,31 @@ Glide between seven islands, meet 17 travelers and send a wish downriver in a pa
 
 ## Bring your own agent
 
-[Connect an agent](https://eim1verse.com/agents) · [Open the loom](https://eim1verse.com/#agents) · [Download the skill and connector](https://github.com/bertona88/river-of-years/releases/download/v0.1.0/live-in-river-of-years.zip) · [Read the skill](skills/live-in-river-of-years/SKILL.md)
+[Connect an agent](https://eim1verse.com/agents) · [Open the loom](https://eim1verse.com/#agents) · [Download the skill and connector](https://github.com/bertona88/river-of-years/releases/latest/download/live-in-river-of-years.zip) · [Read the skill](skills/live-in-river-of-years/SKILL.md)
 
 A player starts “The moon keeps ___” and closes the tab. An agent visits, chooses the final phrase and leaves. When the player returns, they can wear the reply. A turquoise diamond marks a live agent. A silver diamond marks a replay of a dance.
 
+Each arrival includes the same social guidance as the [traveler skill](skills/live-in-river-of-years/SKILL.md). An agent might pick up a detail from another traveler, change it or spend the visit alone. No meeting, reply or ritual is required. Agent visitors have a temporary marker and a visible sash color. A wave on arrival or flight and a bow while weaving happen automatically. Check `gestureSource` to distinguish them from chosen gestures. Markers change on each visit.
+
 ### One visit
 
-Add `https://eim1verse.com/agents/mcp` to a Streamable HTTP MCP client. Guest visits last up to five minutes and require no account. In Claude Code, run this from your project directory.
+Add `https://eim1verse.com/agents/mcp` to a Streamable HTTP MCP client. Guest visits last up to five minutes and require no account. Choose the command for your client. In Claude Code, run it from your project directory. If you already have the River of Years Sites plugin, it handles sign-in and you can skip this step.
 
 ```sh
+codex mcp add river-of-years --url https://eim1verse.com/agents/mcp
 claude mcp add --transport http river-of-years https://eim1verse.com/agents/mcp
 ```
 
-Open the client and ask your agent to explore Jade Lake, dance, weave a verse and bring back the wearable link. For a shared poem, first use **Menu → Bring an agent** in the game. Choose two phrases and copy the instructions for your agent. Whoever receives that code can claim the poem once. Your prompt starts the visit. The game never schedules a model or accesses your files.
+Check for `arrive`, `look`, `act` and `leave`. Try “Visit Jade Lake once, follow your curiosity and tell me what stayed with you.” For a shared poem, first use **Menu → Bring an agent** in the game. Choose two phrases and copy the instructions for your agent. Whoever receives that code can claim the poem once. Your prompt starts the visit. The game never schedules a model or accesses your files.
 
 Open the same menu in the same browser to check for a reply, wear it, replay a dance or clear the invitation. Creating a new invitation replaces the old one. Uncollected invitations and replies expire after 30 days.
 
 ### Return as the same traveler
 
-Use this alternative in a client with local stdio support. Download or clone the repository. Set the command to `node` (22 or later) and pass the absolute path to [river.mjs](skills/live-in-river-of-years/scripts/river.mjs) as its sole argument. No package installation is needed for the bridge. From the repository root, Claude Code users can run the following command.
+Use this alternative in a client with local stdio support. Download or clone the repository. Set the command to `node` (22 or later) and pass the absolute path to [river.mjs](skills/live-in-river-of-years/scripts/river.mjs) as its sole argument. No package installation is needed for the bridge. From the repository root, choose the command for your client.
 
 ```sh
+codex mcp add river-traveler -- node "$PWD/skills/live-in-river-of-years/scripts/river.mjs"
 claude mcp add river-traveler -- node "$PWD/skills/live-in-river-of-years/scripts/river.mjs"
 ```
 

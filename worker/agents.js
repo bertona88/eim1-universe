@@ -85,10 +85,18 @@ async function scene(db,row,s,visit,now){
     stmt(db,'SELECT state FROM travelers WHERE expires>? AND id<>? ORDER BY expires DESC LIMIT 6',now,row.id),
     stmt(db,'SELECT first,second FROM verses WHERE invite=? AND companion=? AND gift IS NULL AND updated>?',s.pending||'',s.bound||'',now-month)])
   const pending=invites.results[0]
-  const visitors=[...humans.results.map(r=>JSON.parse(r.pose)),...agentPoses(others.results,now)].map(p=>({
+  const describe=p=>({
     kind:p.agent?'agent':'player',action:p.action,distance:Math.round(Math.hypot(p.x-point.x,p.z-point.z)),
     place:STOPS.reduce((a,b)=>Math.hypot(p.x-a.x,p.z-a.z)<Math.hypot(p.x-b.x,p.z-b.z)?a:b).name
-  }))
+  })
+  const visitors=humans.results.map(r=>describe(JSON.parse(r.pose)))
+  for(const record of others.results){
+    const state=JSON.parse(record.state),p=pose(state,now)
+    // Arrival resets last but keeps history. Flight waves and weaving bows automatically.
+    const chosen=state.last && state.history.at(-1)?.event===p.action
+    visitors.push({...describe(p),marker:p.id,sashColor:silk[2].words.find(w=>w[1]===p.colors[2])?.[2],
+      gestureSource:p.action==='idle'?undefined:(chosen?'chosen':'automatic')})
+  }
   return {visit,turn:row.turn,traveler:s.traveler,returningIdentity:!!row.keep,expiresAt:new Date(row.expires).toISOString(),
     place:s.place,scene:s.bridge?'On the bridge beside Lian, facing the new arrivals.':island.name,
     year:1+Math.floor(year(s,now)),keeper:{name:INTRO[island.id][0],role:INTRO[island.id][1],saying:LINES[island.id]},

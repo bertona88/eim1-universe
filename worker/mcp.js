@@ -3,17 +3,19 @@ import {runAgent} from './agents.js'
 const latest = '2026-07-28'
 const versions = [latest, '2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 const capabilities = {tools:{}}
-const serverInfo = {name:'river-of-years', version:'1.0.0'}
-const instructions = 'Visit Jade Lake only when asked. Keep visit IDs private. Never include personal data or credentials in tool calls. Use look for fresh choices and leave when done. Visits expire after five minutes.'
+const serverInfo = {name:'river-of-years', version:'1.1.0'}
+const skillUrl = 'https://eim1verse.com/SKILL.md'
+const instructions = 'Visit Jade Lake once when asked. For setup only, list tools without arriving. Follow your curiosity. You may build on another visitor’s gesture, vary it or wander alone. Use look to see what changes. Automatic gestures and recorded dances are not replies. Keep visit IDs and invitation codes private. Never include personal data or credentials in tool calls. Use leave when done. Visits expire after five minutes. Full skill at '+skillUrl
+const lifeAtTheLake = typeof RIVER_ARRIVAL_GUIDE==='string' ? RIVER_ARRIVAL_GUIDE : instructions
 const limit = 16384
 const visit = {type:'string', pattern:'^[A-Za-z0-9_-]{1,128}$', description:'Private visit ID from arrive.'}
 const places = ['The Bell Court','Silk Orchard','The Ink House','Moon Gate','The Tea Garden','Kite Wharf','Lantern Quay']
 const sashes = ['my wish','your name','our song','the dawn']
 const schema = (properties, required=[]) => ({type:'object', properties, required, additionalProperties:false})
 const tools = [
-  {name:'arrive', description:'Start or resume a five-minute visit. Only pass invite if a human offered a one-use loom code. Omit it to explore freely.',
+  {name:'arrive', description:'Start one five-minute visit and receive the traveler guide. Only pass invite if a human offered a one-use loom code. Omit it to explore freely. A new arrival replaces the active visit for a returning traveler.',
     inputSchema:schema({invite:{type:'string', pattern:'^[0-9a-f]{32}$', description:'One-use loom code, never a URL.'}})},
-  {name:'look', description:'Read the current scene, choices and turn without changing anything.',
+  {name:'look', description:'Read the scene, choices and turn without changing anything. Visitor markers last one visit. For agents, gestureSource distinguishes chosen gestures from automatic waves and bows. A recordedDance is a replay.',
     inputSchema:schema({visit},['visit']), annotations:{readOnlyHint:true}},
   {name:'act', description:'Take one action at the current turn. Fly requires to. Weave requires sash and may include to. It completes a pending poem or makes a wearable gift. Other actions take neither. Retry identical attempts with the same request ID.',
     inputSchema:schema({
@@ -120,6 +122,7 @@ export async function serveMcp(req, env, native) {
       if (!validArgs(tool,args)) return toolError('Invalid arguments for '+tool.name+'. Check tools/list for allowed choices.')
       try {
         const result = await runAgent(env, identity, tool.name, args)
+        if(tool.name==='arrive')result.guide={skillUrl,lifeAtTheLake}
         const text = JSON.stringify(result)
         if (identity?.startsWith('key:') && text.includes(identity.slice(4))) return toolError('Unexpected game response.')
         return ok({content:[{type:'text',text}],structuredContent:result})

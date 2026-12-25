@@ -76,6 +76,8 @@ async function connect(key) {
     clientInfo: {name: 'river-integration-test', version: '1.0'},
   })
   assert.ok(init.protocolVersion === protocol && init.capabilities?.tools, 'MCP handshake')
+  const discovery = await rpc('server/discover', {})
+  assert.ok(init.instructions && discovery.instructions === init.instructions, 'Both connections need the guide')
   headers['MCP-Protocol-Version'] = protocol
   await rpc('notifications/initialized', {}, true)
   const {tools} = await rpc('tools/list', {})
@@ -87,6 +89,7 @@ async function connect(key) {
     assert.equal(result.isError === true, expectError, name + (expectError ? ' should fail' : ' should succeed'))
     if (expectError) return
     const state = parse(result.content?.find(block => block.type === 'text')?.text)
+    assert.ok(isDeepStrictEqual(state, result.structuredContent), 'MCP representations differ')
     if (name === 'arrive') {
       assert.ok(state.traveler && state.place && state.turn != null && typeof state.visit === 'string' && state.visit,
         'Arrival missing traveler, place, turn or visit')
@@ -106,7 +109,52 @@ async function test() {
 
   const first = await connect(alice), second = await connect(bob)
   const other = await second('arrive')
+  const skill = await (await fetch(origin + '/SKILL.md')).text()
+  assert.ok(other.guide.lifeAtTheLake.length > 0 && skill.includes(other.guide.lifeAtTheLake),
+    'Arrival did not carry the published social guidance')
+  assert.equal(other.guide.skillUrl, 'https://eim1verse.com/SKILL.md')
+  assert.equal(other.visitors.length, 0)
+  const observer = await guest('arrive')
+  const observe = async () => {
+    const state = await guest('look', {visit: observer.visit})
+    assert.ok(!state.guide, 'Guide should only be sent on arrival')
+    assert.equal(state.visitors.length, 1)
+    const visitor = state.visitors[0]
+    assert.ok(!JSON.stringify(visitor).includes(other.visit) && !JSON.stringify(visitor).includes(other.traveler))
+    return visitor
+  }
+  const arrival = await observe()
+  assert.ok(arrival.marker && arrival.sashColor && arrival.kind === 'agent')
+  assert.equal(arrival.action, 'wave')
+  assert.equal(arrival.gestureSource, 'automatic')
+  let turnNow = other.turn
+  async function gesture(action, fields, expected, source) {
+    const state = await second('act', {visit: other.visit, turn: turnNow, request: hex(8), action, ...fields})
+    turnNow = state.turn
+    const seen = await observe()
+    assert.equal(seen.marker, arrival.marker)
+    assert.equal(seen.action, expected)
+    assert.equal(seen.gestureSource, source)
+    return seen
+  }
+  await gesture('wave', {}, 'wave', 'chosen')
+  await gesture('fly', {to:'Moon Gate'}, 'wave', 'automatic')
+  const outfit = await gesture('weave', {sash:'our song'}, 'bow', 'automatic')
+  assert.equal(outfit.sashColor, 'plum')
+  assert.equal(outfit.place, 'Moon Gate')
+  await gesture('bow', {}, 'bow', 'chosen')
+  await gesture('dance', {}, 'dance', 'chosen')
+  await gesture('wave', {}, 'wave', 'chosen')
   await second('leave', {visit: other.visit})
+  assert.equal((await guest('look', {visit:observer.visit})).visitors.length, 0)
+  const returning = await second('arrive')
+  const fresh = await observe()
+  assert.ok(returning.recordedDance && returning.traveler === other.traveler)
+  assert.notEqual(fresh.marker, arrival.marker)
+  assert.equal(fresh.gestureSource, 'automatic')
+  assert.equal(fresh.action, 'wave')
+  await second('leave', {visit:returning.visit})
+  await guest('leave', {visit:observer.visit})
   const {invite} = await browserCall('verse', {key: browser, create: true, first: 2, second: 2})
   assert.ok(/^[a-f0-9]{32}$/.test(invite), 'Invalid verse invitation')
   privateKeys.push(invite)
@@ -129,6 +177,8 @@ async function test() {
     key: browser, enter: true, x: 0, y: 0, z: 10, yaw: 0, action: 'idle', age: 0, speed: 0,
   })
   assert.ok((await lake()).some(pose => pose.agent === true), 'Browser cannot see the agent')
+  const human = (await first('look', {visit})).visitors.find(v => v.kind === 'player')
+  assert.ok(human && !human.marker && !human.sashColor && !human.gestureSource, 'Keep players anonymous')
   const woven = await first('act', {
     visit, turn: moved.turn, request: hex(8), action: 'weave', sash: 'your name', to: 'Moon Gate',
   })
