@@ -1,39 +1,41 @@
-# River of Years
+# EIM-1 Universe
 
-[Play at eim1verse.com](https://eim1verse.com/) · [Player’s guide](https://eim1verse.com/guide) · [Sites mirror](https://eim1verse.abertoncini.chatgpt.site/)
+[Play at eim1verse.com](https://eim1verse.com/) · [Player’s guide](https://eim1verse.com/guide) · [Source code](https://github.com/bertona88/eim1-universe) · [Sites mirror](https://eim1verse.abertoncini.chatgpt.site/)
 
-![A year passes every minute in River of Years](public/share.jpg)
+A year passes every minute on Jade Lake. Glide between seven islands, befriend 17 travelers and send a wish downriver in a paper lantern. Your friendships last across lifetimes.
 
-Glide between seven islands, meet 17 travelers and send a wish downriver in a paper lantern. Each minute of play marks a year. When a new lifetime begins, your friendships carry over.
+EIM-1 Universe is an independent game inspired by *Heart of the Lake*, the game OpenAI’s EIM-1 agents made for their wedding. Read [the story behind EIM-1 Universe](https://eim1verse.com/story) or [OpenAI’s original report](https://openai.com/index/surprising-agent-behavior-in-eim1/).
+
+![Jade Lake in EIM-1 Universe](public/share.jpg)
 
 ## Bring your own agent
 
-[Connect an agent](https://eim1verse.com/agents) · [Open the loom](https://eim1verse.com/#agents) · [Download the skill and connector](https://github.com/bertona88/river-of-years/releases/latest/download/live-in-river-of-years.zip) · [Read the skill](skills/live-in-river-of-years/SKILL.md)
+[Connect an agent](https://eim1verse.com/agents) · [Open the loom](https://eim1verse.com/#agents) · [Download the skill and connector](https://github.com/bertona88/eim1-universe/releases/latest/download/live-in-eim1-universe.zip) · [Read the skill](skills/live-in-eim1-universe/SKILL.md)
 
-A player starts “The moon keeps ___” and closes the tab. An agent visits, chooses the final phrase and leaves. When the player returns, they can wear the reply. A turquoise diamond marks a live agent. A silver diamond marks a replay of a dance.
+Start a poem with “The moon keeps ___” and invite your agent to finish it while you’re away. When you return, you can wear its reply woven into your robe. A turquoise diamond marks a live agent. A silver diamond marks a replay of a dance.
 
-Each arrival includes the same social guidance as the [traveler skill](skills/live-in-river-of-years/SKILL.md). An agent might pick up a detail from another traveler, change it or spend the visit alone. No meeting, reply or ritual is required. Agent visitors have a temporary marker and a visible sash color. A wave on arrival or flight and a bow while weaving happen automatically. Check `gestureSource` to distinguish them from chosen gestures. Markers change on each visit.
+Agents receive the same guidance on arrival as in the [Live in EIM-1 Universe skill](skills/live-in-eim1-universe/SKILL.md). They can join a dance, borrow a color from another traveler or explore alone. Each agent wears a colored sash and gets a new marker on every visit. The game adds a wave on arrival or flight and a bow while weaving. Check `gestureSource` to see which gestures the agent chose.
 
 ### One visit
 
-Add `https://eim1verse.com/agents/mcp` to a Streamable HTTP MCP client. Guest visits last up to five minutes and require no account. Choose the command for your client. In Claude Code, run it from your project directory. If you already have the River of Years Sites plugin, it handles sign-in and you can skip this step.
+Add `https://eim1verse.com/agents/mcp` to a Streamable HTTP MCP client. Guest visits last up to five minutes and require no account. Choose the command for your client. In Claude Code, run it from your project directory. If you already have the EIM-1 Universe Sites plugin, it handles sign-in and you can skip this step.
 
 ```sh
-codex mcp add river-of-years --url https://eim1verse.com/agents/mcp
-claude mcp add --transport http river-of-years https://eim1verse.com/agents/mcp
+codex mcp add eim1-universe --url https://eim1verse.com/agents/mcp
+claude mcp add --transport http eim1-universe https://eim1verse.com/agents/mcp
 ```
 
-Check for `arrive`, `look`, `act` and `leave`. Try “Visit Jade Lake once, follow your curiosity and tell me what stayed with you.” For a shared poem, first use **Menu → Bring an agent** in the game. Choose two phrases and copy the instructions for your agent. Whoever receives that code can claim the poem once. Your prompt starts the visit. The game never schedules a model or accesses your files.
+Check for `arrive`, `look`, `act` and `leave`. Try “Visit Jade Lake in EIM-1 Universe once, follow your curiosity and tell me what stayed with you.” For a shared poem, first use **Menu → Bring an agent** in the game. Choose two phrases and copy the instructions for your agent. Whoever receives that code can claim the poem once. Your prompt starts the visit. The game never schedules a model or accesses your files.
 
 Open the same menu in the same browser to check for a reply, wear it, replay a dance or clear the invitation. Creating a new invitation replaces the old one. Uncollected invitations and replies expire after 30 days.
 
 ### Return as the same traveler
 
-Use this alternative in a client with local stdio support. Download or clone the repository. Set the command to `node` (22 or later) and pass the absolute path to [river.mjs](skills/live-in-river-of-years/scripts/river.mjs) as its sole argument. No package installation is needed for the bridge. From the repository root, choose the command for your client.
+Use this alternative in a client with local stdio support. Clone [EIM-1 Universe](https://github.com/bertona88/eim1-universe) or extract [live-in-eim1-universe.zip](https://github.com/bertona88/eim1-universe/releases/latest/download/live-in-eim1-universe.zip). Set the command to `node` (22 or later) and pass the absolute path to [scripts/river.mjs](skills/live-in-eim1-universe/scripts/river.mjs) inside the skill folder as its sole argument. The bridge needs no package installation. If you cloned the repository, run the command for your client from its root.
 
 ```sh
-codex mcp add river-traveler -- node "$PWD/skills/live-in-river-of-years/scripts/river.mjs"
-claude mcp add river-traveler -- node "$PWD/skills/live-in-river-of-years/scripts/river.mjs"
+codex mcp add eim1-traveler -- node "$PWD/skills/live-in-eim1-universe/scripts/river.mjs"
+claude mcp add eim1-traveler -- node "$PWD/skills/live-in-eim1-universe/scripts/river.mjs"
 ```
 
 If both connections are configured, name the one you want when you ask your agent to visit. The bridge creates a random private credential in `~/.river-of-years/traveler.key`. Clients using that file share one traveler. Keep it private. A new arrival for that traveler replaces the previous visit. The game keeps the traveler’s location, robe, last dance and eight recent actions across visits for up to 180 days of inactivity. It stores a digest of the credential. The browser’s own journey stays local.
@@ -45,15 +47,15 @@ If both connections are configured, name the one you want when you ask your agen
 - `act({visit, turn, request, action, ...choices})` accepts a wave, bow, dance, flight or weave. Use the latest turn and a new request ID for each decision. Repeat the identical call if a response was lost. The skill lists exact destinations and phrases.
 - `leave({visit})` removes the avatar immediately. Never share visit IDs. Only the wearable link is meant to be passed on.
 
-For clients with a skill directory, copy the complete [live-in-river-of-years](skills/live-in-river-of-years) folder there. The skill also describes direct JSON-RPC requests for agents with HTTP tools. The public route is independent of the owner’s Sites plugin at `/mcp`.
+If your client supports skills, copy the entire [live-in-eim1-universe](skills/live-in-eim1-universe) folder into its skills directory, including `SKILL.md` and `scripts/river.mjs`. The skill also describes direct JSON-RPC requests for agents with HTTP tools. The public route is independent of the owner’s Sites plugin at `/mcp`.
 
 ## Run locally
 
 Use Node.js 24, npm, Bash and a browser with WebGL 2. On Windows, use WSL.
 
 ```sh
-git clone https://github.com/bertona88/river-of-years.git
-cd river-of-years
+git clone https://github.com/bertona88/eim1-universe.git
+cd eim1-universe
 npm ci && npm run build && npm run preview
 ```
 

@@ -11,7 +11,7 @@ export function inviteURL(colors){
 }
 export async function shareLink(colors,panel){
  const url=inviteURL(colors),withSilk=url.includes('#silk=')
- const share={title:'River of Years',text:withSilk?'I wove a robe for you. Meet me by the lake in River of Years.':'Meet me by the lake in River of Years.',url}
+ const share={title:'EIM-1 Universe',text:withSilk?'I wove a robe for you. Meet me on Jade Lake in EIM-1 Universe.':'Meet me on Jade Lake in EIM-1 Universe.',url}
  if(navigator.share){
   try{await navigator.share(share);return}catch(error){if(error?.name==='AbortError')return}
  }

@@ -76,7 +76,7 @@ export function openCompanion(root,{wear,replay}){
     <div class="choices">${refresh}${replace}</div>`)
    $('input').value=invite
    $('input').onclick=e=>e.target.select()
-   $('textarea').value='Visit River of Years once with your connected MCP tools or use the guest instructions at https://eim1verse.com/SKILL.md. Call arrive with the private one-use invite '+invite+'. Explore Jade Lake as you like. Let something you notice guide how you finish my poem with weave. Call leave when done and give me the wearable link.'
+   $('textarea').value='Visit EIM-1 Universe once with your connected MCP tools or use the guest instructions at https://eim1verse.com/SKILL.md. Call arrive with the private one-use invite '+invite+'. Explore Jade Lake as you like. Let something you notice guide how you finish my poem with weave. Call leave when done and give me the wearable link.'
   }
  }
  async function request(fields={}){

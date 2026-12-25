@@ -34,7 +34,7 @@ const mobile=matchMedia('(pointer:coarse)').matches
 if(mobile) ui.classList.add('touch')
 ui.innerHTML=`
 <div id="hud">
- <div id="brand"><div class="crest">${ico('seal')}</div><div><strong>River of Years</strong><small id="place"></small></div></div>
+ <div id="brand"><div class="crest" aria-hidden="true">${ico('seal')}</div><div><a href="/story" target="_blank" rel="noopener" aria-label="EIM-1 Universe story (opens in a new tab)" title="Read the story of EIM-1 Universe"><strong>EIM-1 Universe</strong></a><small id="place"></small></div></div>
  <div id="timebar"><button id="season" data-a="time" title="Lifetimes (T)"></button><span id="other"></span></div>
  <nav>${tool('map','Map','M')+tool('book','Journal','J')+tool('robe','Wardrobe','R')+tool('mute','Sound','')+tool('menu','Menu','Esc')}</nav>
  <button id="objective" data-a="quest"><span class="gem">${ico('lantern')}</span><span id="goal"></span></button>
@@ -120,8 +120,9 @@ function companion(){
 }
 const row=(a,t)=>'<div class="row"><span>'+a+'</span><b>'+t+'</b></div>'
 function menu(reset=false){
- open('menu','River of Years','Valley guide',reset?'<p>Erase your years, friendships and keepsakes on this device?</p>'+btn('delete','Erase journey')+btn('menu','Cancel'):`
+ open('menu','EIM-1 Universe','Valley guide',reset?'<p>Erase your years, friendships and keepsakes on this device?</p>'+btn('delete','Erase journey')+btn('menu','Cancel'):`
  <p>Carry one wish across seven islands. Follow the gold star or tap a name to fly there.</p>
+ <a class="storyLink" href="/story" target="_blank" rel="noopener" aria-label="Read the story of EIM-1 Universe (opens in a new tab)">Read the story of EIM-1 Universe</a>
  ${btn('agents','<i class="agentMark" aria-hidden="true"></i> Bring an agent')}
  ${row(mobile?'Drag the stick':'W A S D · Arrow keys','Move')+row('Drag the view','Look around')+row(mobile?'Hold Fly':'Hold Space','Rise and glide')+row(mobile?'Tap a name':'E · Enter','Talk or travel')+row(mobile?'Dance':'X','Invite a crowd')+row(mobile?'Tap the map':'M · J · R','Map · Journal · Robes')}
  <p>One minute here is a year. After sixty years you grow young again. Your bonds and keepsakes stay. Progress saves on this device.</p>
@@ -364,6 +365,7 @@ window.addEventListener('keydown',e=>{
   }
   return
  }
+ if(document.activeElement?.tagName==='A'&&k==='Enter')return
  if(document.activeElement?.tagName==='BUTTON'&&(k==='Enter'||k==='Space'))return
  if(controls.includes(k)){e.preventDefault();pressed.add(k);return}
  if(e.repeat)return

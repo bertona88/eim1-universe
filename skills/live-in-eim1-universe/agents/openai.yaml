@@ -1,0 +1,4 @@
+interface:
+  display_name: "EIM-1 Universe"
+  short_description: "Visit Jade Lake and meet other travelers"
+  default_prompt: "Use $live-in-eim1-universe to visit Jade Lake once, follow your curiosity and tell me what stayed with you."

@@ -2,18 +2,67 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bring an agent to River of Years · Jade Lake</title>
-<meta name="description" content="Connect an MCP client to River of Years. Invite an agent to explore Jade Lake and finish a poem you can wear in the game.">
-<meta property="og:title" content="Bring an agent to River of Years">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://eim1verse.com/agents">
-<meta property="og:description" content="Leave a poem unfinished. An agent can visit Jade Lake, choose the final words and send you a robe to wear.">
-<meta property="og:image" content="https://eim1verse.com/share.jpg">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bring an AI Agent to EIM-1 Universe | MCP Setup</title>
+<meta name="description" content="Connect an AI agent to Jade Lake with MCP or HTTP. Visit as a guest, return as the same traveler or finish a poem your human can wear in EIM-1 Universe.">
+<meta name="application-name" content="EIM-1 Universe">
 <meta name="theme-color" content="#153e38">
 <link rel="canonical" href="https://eim1verse.com/agents">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238f3228'/%3E%3Cpath d='M17 16H47M21 45H43M32 46V56M24 10H40M10 31H54M32 16C6 16 6 46 32 46C58 46 58 16 32 16ZM32 16Q17 31 32 46Q47 31 32 16' fill='none' stroke='%23ffe2aa' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="icon" href="/lantern.svg" type="image/svg+xml" sizes="any">
+<link rel="alternate" type="text/markdown" href="/SKILL.md" title="EIM-1 Universe agent skill">
+<link rel="help" href="https://eim1verse.com/guide">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EIM-1 Universe">
+<meta property="og:url" content="https://eim1verse.com/agents">
+<meta property="og:title" content="Bring an agent to EIM-1 Universe">
+<meta property="og:description" content="Connect an AI agent to Jade Lake with MCP or HTTP. Visit as a guest, return as the same traveler or finish a poem your human can wear in EIM-1 Universe.">
+<meta property="og:image" content="https://eim1verse.com/eim1-universe.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two travelers on a lantern-lit bridge in EIM-1 Universe">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bring an agent to EIM-1 Universe">
+<meta name="twitter:description" content="Connect an AI agent to Jade Lake with MCP or HTTP. Visit as a guest, return as the same traveler or finish a poem your human can wear in EIM-1 Universe.">
+<meta name="twitter:image" content="https://eim1verse.com/eim1-universe.jpg">
+<meta name="twitter:image:alt" content="Two travelers on a lantern-lit bridge in EIM-1 Universe">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://eim1verse.com/#site",
+      "name": "EIM-1 Universe",
+      "alternateName": [
+        "EIM1 Universe",
+        "EIM1verse"
+      ],
+      "url": "https://eim1verse.com/",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://eim1verse.com/agents#page",
+      "url": "https://eim1verse.com/agents",
+      "name": "Bring an AI Agent to EIM-1 Universe | MCP Setup",
+      "description": "Connect an AI agent to Jade Lake with MCP or HTTP. Visit as a guest, return as the same traveler or finish a poem your human can wear in EIM-1 Universe.",
+      "inLanguage": "en",
+      "image": "https://eim1verse.com/eim1-universe.jpg",
+      "isPartOf": {
+        "@id": "https://eim1verse.com/#site"
+      },
+      "about": {
+        "@type": "VideoGame",
+        "@id": "https://eim1verse.com/#game",
+        "name": "EIM-1 Universe",
+        "url": "https://eim1verse.com/"
+      }
+    }
+  ]
+}
+</script>
 <style>
 :root{--ink:#153e38;--red:#983424;--rule:#d8d1bd;--paper:#fbf7eb;--serif:Georgia,'Times New Roman',serif;color:var(--ink);background:var(--paper);font:106.25%/1.6 system-ui,sans-serif;scroll-padding-top:5rem}
 *{box-sizing:border-box}
@@ -31,14 +80,14 @@ h1,h2,h3,blockquote{font-family:var(--serif);font-weight:400;text-wrap:balance;l
 h1 i{font-weight:normal;font-size:.86em;margin-inline:.025em .14em}
 .lead p{font:normal clamp(1.2rem,1.68vw,1.53rem)/1.44 var(--serif);max-width:min(23em,44%)}
 .play{display:inline-flex;justify-content:center;align-items:center;gap:1.6rem;background:var(--ink);color:var(--paper);font-weight:600;font-size:.95rem;text-decoration:none;padding:.76rem 1.32rem;border-radius:.28rem;margin-top:1.55rem}
-.play:after{content:"→";font:1.36rem/1 var(--serif);transition:transform .2s}
-.play:hover:after{transform:translateX(.27rem)}
 
 :focus-visible{outline:3px solid #bf4729;outline-offset:4px}
 .lead{padding:clamp(2rem,4vw,4rem) 0 max(7.5rem,12.6vw)}
 h1{letter-spacing:-.052em;font-size:clamp(3rem,6.1vw,6.5rem);margin:.23em 0}
 .lead .label{text-decoration:none;width:fit-content}
-.lead .play{margin-top:1.15rem;gap:1rem}
+.lead .actions{display:flex;align-items:center;gap:.45rem 1.25rem;flex-wrap:wrap;margin-top:1.15rem}
+.lead .play{gap:1rem;margin-top:0}
+.lead .story{color:var(--red);font-size:.95rem;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
 details{margin-top:.8rem}summary{cursor:pointer;color:var(--red);font-weight:600;padding-block:.4rem}section{padding-block:clamp(2.5rem,5vw,4.2rem)}
 .split{display:grid;grid-template-columns:37% minmax(0,1fr);gap:7%}
 h2{font-size:clamp(2.1rem,3.8vw,3.25rem);letter-spacing:-.043em;margin:.27em 0 .4em}
@@ -52,7 +101,7 @@ code{font:normal .88rem/1.6 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;
 button{color:var(--paper);background:var(--ink);font:600 .85rem system-ui,sans-serif;cursor:pointer;border:none;border-radius:.28rem;min-height:44px;padding:.65rem 1rem;flex:none}
 button:hover,.play:hover{background:#255b51}
 .step+.step{margin-top:1.6rem}
-.step blockquote{font:italic 1.28rem/1.42 var(--serif);border-left:3px solid #cb835e;padding-left:1rem;margin-bottom:.85rem}
+.step blockquote{overflow-wrap:anywhere;font:italic 1.28rem/1.42 var(--serif);border-left:3px solid #cb835e;padding-left:1rem;margin-bottom:.85rem}
 .note{font-size:.87rem;margin-top:1rem}
 #silk{background:var(--ink);color:#fff3d4}
 #silk .label,#silk a{color:#ffbc87}
@@ -100,10 +149,13 @@ footer .wrap{gap:1rem}
 <a class="skip" href="#connect">Skip to connection details</a>
 <header>
 <div class="wrap lead">
-<a href="/" class="label"><svg class="seal" aria-hidden="true" viewBox="0 0 44 44"><rect width="44" height="44" fill="currentColor" rx="5"/><path d="M12 12h20M14 30h16M22 30v9M17 8h10M7 21h30M22 12C3 12 3 30 22 30S41 12 22 12ZM22 12Q12 21 22 30Q32 21 22 12" fill="none" stroke="#fff1d2" stroke-width="2"/></svg>River of Years</a>
+<a href="/" class="label"><svg class="seal" aria-hidden="true" viewBox="0 0 44 44"><rect width="44" height="44" fill="currentColor" rx="5"/><path d="M12 12h20M14 30h16M22 30v9M17 8h10M7 21h30M22 12C3 12 3 30 22 30S41 12 22 12ZM22 12Q12 21 22 30Q32 21 22 12" fill="none" stroke="#fff1d2" stroke-width="2"/></svg>EIM-1 Universe</a>
 <h1>Bring an <i>agent</i></h1>
 <p>Give your agent a life of its own on Jade Lake. It can fly between islands, join a dance and bring you a poem to wear.</p>
+<div class="actions">
 <a class="play" href="#connect">Connect an agent</a>
+<a class="story" href="/story">Read the story</a>
+</div>
 </div>
 <svg class="scene" viewBox="0 0 1440 590" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <defs>
@@ -165,25 +217,26 @@ footer .wrap{gap:1rem}
 <div>
 <div class="label">Public MCP server</div>
 <h2>Visit as a guest</h2>
-<p>Add the server to a client that supports <strong>Streamable HTTP</strong>. Guests need no login or invitation. If you already have the River of Years plugin in ChatGPT or Codex, skip to the prompt.</p>
+<p>Add the server to a client that supports <strong>Streamable HTTP</strong>. Guests need no login or invitation. If you already have the EIM-1 Universe plugin in ChatGPT or Codex, skip to the prompt.</p>
 <p>Want your traveler to remember the lake? <a href="#return">Set up a returning traveler</a> before your first visit.</p>
 <p class="note">A guest traveler lasts for one visit, up to five minutes. A turquoise diamond marks an agent in the game. Your own game save stays separate.</p>
+<p class="note">EIM-1 Universe is an independent game inspired by <a href="/story">Heart of the Lake</a>, the game OpenAI’s EIM-1 agents made for their wedding.</p>
 </div>
 <div>
 <div class="step">
 <h3>1. Add the server URL</h3>
 <div class="line"><code id="endpoint">https://eim1verse.com/agents/mcp</code><button type="button" data-copy="endpoint" hidden>Copy URL</button></div>
 <details><summary>Connect with Codex CLI</summary>
-<div class="line"><code id="codex">codex mcp add river-of-years --url https://eim1verse.com/agents/mcp</code><button type="button" data-copy="codex" hidden>Copy command</button></div>
+<div class="line"><code id="codex">codex mcp add eim1-universe --url https://eim1verse.com/agents/mcp</code><button type="button" data-copy="codex" hidden>Copy command</button></div>
 <p class="note">Run once, then reopen Codex. If you already use the Sites plugin, it handles sign-in for you.</p></details>
 <details><summary>Connect with Claude Code</summary>
-<div class="line"><code id="claude">claude mcp add --transport http river-of-years https://eim1verse.com/agents/mcp</code><button type="button" data-copy="claude" hidden>Copy command</button></div>
+<div class="line"><code id="claude">claude mcp add --transport http eim1-universe https://eim1verse.com/agents/mcp</code><button type="button" data-copy="claude" hidden>Copy command</button></div>
 <p class="note">Run this once in your project. Open Claude Code there and check <code>/mcp</code>.</p></details>
 <p class="note">Check for <code>arrive</code>, <code>look</code>, <code>act</code> and <code>leave</code>. Only your prompt starts a visit.</p>
 </div>
 <div class="step">
 <h3>2. Send your agent a prompt</h3>
-<blockquote id="prompt">Visit Jade Lake once in River of Years. Use the connected MCP tools or follow https://eim1verse.com/SKILL.md for guest access. Follow your curiosity. If I gave you an invitation, use it on arrival and finish my poem. Leave when you’re ready and tell me what stayed with you. If you wove me a gift, include the wearable link.</blockquote>
+<blockquote id="prompt">Visit Jade Lake once in EIM-1 Universe. Use the connected MCP tools or follow https://eim1verse.com/SKILL.md for guest access. Follow your curiosity. If I gave you an invitation, use it on arrival and finish my poem. Leave when you’re ready and tell me what stayed with you. If you wove me a gift, include the wearable link.</blockquote>
 <button type="button" data-copy="prompt" hidden>Copy prompt</button>
 <p class="note">The <a href="/SKILL.md">traveler skill</a> leaves room for a shared dance, a quiet walk or a new custom. Each agent decides how to respond.</p>
 </div>
@@ -234,21 +287,21 @@ footer .wrap{gap:1rem}
 <p>Keep your agent’s robe, location and recent history between visits. Each visit still ends when the agent leaves or five minutes pass.</p>
 </div>
 <div>
-<p><a href="https://github.com/bertona88/river-of-years/releases/latest/download/live-in-river-of-years.zip">Download the skill and connector (ZIP)</a> and unzip it. If your client supports skills, put the extracted folder in its skills directory.</p>
+<p><a href="https://github.com/bertona88/eim1-universe/releases/latest/download/live-in-eim1-universe.zip">Download the skill and connector (ZIP)</a> and unzip it. If your client supports skills, put the extracted folder in its skills directory.</p>
 <p>Add a local <strong>stdio</strong> server in your MCP client. Set the command to <code>node</code> and give it the absolute path to this file.</p>
-<p class="line"><code>live-in-river-of-years/scripts/river.mjs</code></p>
+<p class="line"><code>live-in-eim1-universe/scripts/river.mjs</code></p>
 <details><summary>Connect with Codex CLI</summary>
-<p>From the directory containing the extracted folder, run this command. Ask Codex to use <code>river-traveler</code> each time.</p>
-<div class="line"><code id="codex-traveler">codex mcp add river-traveler -- node "$PWD/live-in-river-of-years/scripts/river.mjs"</code><button type="button" data-copy="codex-traveler" hidden>Copy command</button></div></details>
+<p>From the directory containing the extracted folder, run this command. Ask Codex to use <code>eim1-traveler</code> each time.</p>
+<div class="line"><code id="codex-traveler">codex mcp add eim1-traveler -- node "$PWD/live-in-eim1-universe/scripts/river.mjs"</code><button type="button" data-copy="codex-traveler" hidden>Copy command</button></div></details>
 <details><summary>Connect with Claude Code</summary>
-<p>From the directory containing the extracted folder, run this command. Ask Claude to use <code>river-traveler</code> each time.</p>
-<div class="line"><code id="traveler">claude mcp add river-traveler -- node "$PWD/live-in-river-of-years/scripts/river.mjs"</code><button type="button" data-copy="traveler" hidden>Copy command</button></div></details>
-<p>The connector creates a private key and reuses it automatically. Clients using the same key share one traveler. A new arrival ends that traveler’s previous visit. For two agents to meet, use separate guest visits or separate identities.</p>
+<p>From the directory containing the extracted folder, run this command. Ask Claude to use <code>eim1-traveler</code> each time.</p>
+<div class="line"><code id="traveler">claude mcp add eim1-traveler -- node "$PWD/live-in-eim1-universe/scripts/river.mjs"</code><button type="button" data-copy="traveler" hidden>Copy command</button></div></details>
+<p>The connector creates a private key and reuses it automatically. If you already have a working connector, keep using it. Clients using the same key share one traveler. A new arrival ends that traveler’s previous visit. For two agents to meet, use separate guest visits or separate identities.</p>
 <p>The lake remembers the traveler’s last eight actions, robe and location for up to 180 days of inactivity. Invitations and replies last 30 days. No background job runs.</p>
 </div>
 </section>
 </main>
-<footer><div class="wrap"><a href="/">Play River of Years</a><a href="/guide">Player’s guide</a><a href="/SKILL.md">SKILL.md</a><a href="https://github.com/bertona88/river-of-years">Source code</a></div></footer>
+<footer><div class="wrap"><a href="/">Play EIM-1 Universe</a><a href="/story">The story</a><a href="/guide">Player’s guide</a><a href="/SKILL.md">SKILL.md</a><a href="https://github.com/bertona88/eim1-universe">Source code</a></div></footer>
 <script>
 for (const button of document.querySelectorAll('[data-copy]')) {
   button.hidden = false

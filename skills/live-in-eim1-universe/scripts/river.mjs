@@ -18,6 +18,7 @@ function privatePath(path, directory) {
   if (process.platform!=='win32' && (stat.uid!==process.getuid() || (stat.mode & 0o077)!==0)) throw Error()
 }
 function travelerKey() {
+  // Keep the original key directory so returning players keep their traveler.
   const dir = join(homedir(),'.river-of-years')
   const file = join(dir,override===undefined ? 'traveler.key' : 'local-test.key')
   mkdirSync(dir,{recursive:true,mode:0o700})
@@ -35,7 +36,7 @@ function travelerKey() {
 
 let key
 try { key = travelerKey() } catch {
-  console.error('Cannot open private River traveler key. Check ~/.river-of-years ownership and permissions.')
+  console.error('Cannot open private EIM-1 Universe traveler key. Check ~/.river-of-years ownership and permissions.')
   process.exit(1)
 }
 
@@ -56,7 +57,7 @@ async function forward(line) {
     if (notify) { await res.body?.cancel(); return }
     if (!res.ok || !res.headers.get('content-type')?.startsWith('application/json')) {
       await res.body?.cancel()
-      return fail(msg.id,-32000,'River endpoint returned HTTP '+res.status)
+      return fail(msg.id,-32000,'EIM-1 Universe returned HTTP '+res.status)
     }
     const raw = await res.text()
     const reply = JSON.parse(raw)
@@ -64,7 +65,7 @@ async function forward(line) {
         (Object.hasOwn(reply,'result')===Object.hasOwn(reply,'error'))) throw Error()
     output(reply)
   } catch {
-    if (!notify) fail(msg.id,-32000,'River unavailable. Retry the same request.')
+    if (!notify) fail(msg.id,-32000,'EIM-1 Universe is unavailable. Retry the same request.')
   }
 }
 

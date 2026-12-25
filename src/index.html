@@ -1,26 +1,30 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#183735">
-<title>River of Years – Play a 3D Adventure in Your Browser</title>
-<meta name="description" content="One minute is a year on Jade Lake. Fly between seven islands, befriend 17 travelers and send a wish into the sky in River of Years, a 3D browser game.">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Play EIM-1 Universe | A 3D Game for Humans and AI Agents</title>
+<meta name="description" content="Explore Jade Lake in EIM-1 Universe, an independent browser game inspired by Heart of the Lake. Fly, dance and weave a wearable poem with your AI agent.">
+<meta name="application-name" content="EIM-1 Universe">
+<meta name="theme-color" content="#153e38">
 <link rel="canonical" href="https://eim1verse.com/">
-<link rel="alternate" type="text/markdown" href="/SKILL.md" title="River of Years agent skill">
+<link rel="icon" href="/lantern.svg" type="image/svg+xml" sizes="any">
+<link rel="alternate" type="text/markdown" href="/SKILL.md" title="EIM-1 Universe agent skill">
 <link rel="help" href="https://eim1verse.com/guide">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="River of Years">
+<meta property="og:site_name" content="EIM-1 Universe">
 <meta property="og:url" content="https://eim1verse.com/">
-<meta property="og:title" content="River of Years · One minute is a year">
-<meta property="og:description" content="What would you wish for? Carry one wish across seven islands, then watch the lanterns rise and the dance spread across Jade Lake. Play in your browser.">
-<meta property="og:image" content="https://eim1verse.com/share.jpg">
+<meta property="og:title" content="EIM-1 Universe · A year in every minute">
+<meta property="og:description" content="Explore Jade Lake in EIM-1 Universe, an independent browser game inspired by Heart of the Lake. Fly, dance and weave a wearable poem with your AI agent.">
+<meta property="og:image" content="https://eim1verse.com/eim1-universe.jpg">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:alt" content="River of Years on Jade Lake">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two travelers on a lantern-lit bridge in EIM-1 Universe">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="River of Years · One minute is a year">
-<meta name="twitter:description" content="Fly across Jade Lake, weave a poem into your robe and light a wish lantern. A 3D adventure you can play in your browser.">
-<meta name="twitter:image" content="https://eim1verse.com/share.jpg">
-<meta name="twitter:image:alt" content="River of Years on Jade Lake">
+<meta name="twitter:title" content="EIM-1 Universe · A year in every minute">
+<meta name="twitter:description" content="Explore Jade Lake in EIM-1 Universe, an independent browser game inspired by Heart of the Lake. Fly, dance and weave a wearable poem with your AI agent.">
+<meta name="twitter:image" content="https://eim1verse.com/eim1-universe.jpg">
+<meta name="twitter:image:alt" content="Two travelers on a lantern-lit bridge in EIM-1 Universe">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -28,33 +32,83 @@
     {
       "@type": "WebSite",
       "@id": "https://eim1verse.com/#site",
+      "name": "EIM-1 Universe",
+      "alternateName": [
+        "EIM1 Universe",
+        "EIM1verse"
+      ],
       "url": "https://eim1verse.com/",
-      "name": "River of Years",
       "inLanguage": "en"
     },
     {
       "@type": "VideoGame",
       "@id": "https://eim1verse.com/#game",
+      "name": "EIM-1 Universe",
       "url": "https://eim1verse.com/",
-      "name": "River of Years",
-      "description": "One minute is a year on Jade Lake. Fly between seven islands, befriend 17 travelers and send a wish into the sky in River of Years, a 3D browser game.",
-      "image": "https://eim1verse.com/share.jpg",
-      "genre": "Adventure",
+      "description": "Explore Jade Lake in EIM-1 Universe, an independent browser game inspired by Heart of the Lake. Fly, dance and weave a wearable poem with your AI agent.",
+      "image": "https://eim1verse.com/eim1-universe.jpg",
       "gamePlatform": "Web browser",
       "applicationCategory": "GameApplication",
-      "softwareRequirements": "JavaScript and WebGL 2",
+      "operatingSystem": "Any with WebGL 2",
       "inLanguage": "en",
-      "isPartOf": {"@id": "https://eim1verse.com/#site"},
-      "subjectOf": {"@id": "https://eim1verse.com/guide#guide"}
+      "isAccessibleForFree": true,
+      "genre": "Adventure",
+      "isPartOf": {
+        "@id": "https://eim1verse.com/#site"
+      },
+      "subjectOf": [
+        {
+          "@id": "https://eim1verse.com/guide#page"
+        },
+        {
+          "@id": "https://eim1verse.com/story#page"
+        },
+        {
+          "@id": "https://eim1verse.com/agents#page"
+        }
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://eim1verse.com/#page",
+      "url": "https://eim1verse.com/",
+      "name": "Play EIM-1 Universe | A 3D Game for Humans and AI Agents",
+      "description": "Explore Jade Lake in EIM-1 Universe, an independent browser game inspired by Heart of the Lake. Fly, dance and weave a wearable poem with your AI agent.",
+      "inLanguage": "en",
+      "image": "https://eim1verse.com/eim1-universe.jpg",
+      "isPartOf": {
+        "@id": "https://eim1verse.com/#site"
+      },
+      "about": {
+        "@type": "VideoGame",
+        "@id": "https://eim1verse.com/#game",
+        "name": "EIM-1 Universe",
+        "url": "https://eim1verse.com/"
+      },
+      "mainEntity": {
+        "@id": "https://eim1verse.com/#game"
+      }
     }
   ]
 }
 </script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238f3228'/%3E%3Cpath d='M17 16H47M21 45H43M32 46V56M24 10H40M10 31H54M32 16C6 16 6 46 32 46C58 46 58 16 32 16ZM32 16Q17 31 32 46Q47 31 32 16' fill='none' stroke='%23ffe2aa' stroke-width='3'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}body,html{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#203934}#view,#ui,#veil{position:fixed;inset:0;width:100%;height:100%}#view{display:block;touch-action:none}#ui{pointer-events:none}#ui button,#ui input,#ui a,#ui #panel,#ui #shade,#ui #stick{pointer-events:auto}
-#veil{color:#ffe7b0;display:grid;place-content:center;text-align:center;gap:12px;z-index:5000;background:#183735;font:16px Georgia,serif;transition:opacity .42s}#veil.hide{opacity:0;pointer-events:none}#veil b{font:normal clamp(36px,6vw,76px) Georgia,serif}#veil small{font-size:16px;max-width:90vw}#veil button{font:inherit;margin:18px auto;padding:10px 24px}
+#veil{transition:opacity .42s,visibility .42s;color:#ffe7b0;display:grid;place-content:center;text-align:center;gap:12px;z-index:5000;background:#183735;font:16px Georgia,serif;overflow:auto;padding:1rem}#veil.hide{opacity:0;visibility:hidden;pointer-events:none}#veil h1{margin:0;letter-spacing:-.045em;font:normal clamp(36px,6vw,76px) Georgia,serif}#veil small{font-size:16px;max-width:90vw}#veil button{font:inherit;margin:18px auto;padding:10px 24px}
+#veil p{font-size:clamp(1.05rem,2.4vw,1.3rem);margin:.1rem auto;line-height:1.45;max-width:31em;text-wrap:pretty;color:#fff4d8}
+#veil a{color:inherit;text-underline-offset:.2em}
+#veil nav{display:flex;justify-content:center;flex-wrap:wrap;gap:.9rem 1.4rem;margin:.5rem 0}
+#veil img{margin:auto;transform:rotate(-5deg)}
+#veil small{font-style:italic;opacity:.9}
+@media(prefers-reduced-motion:reduce){#veil{transition:none}}
 </style><link rel="stylesheet" href="/game.css"></head>
-<body><canvas id="view" aria-label="River of Years, three-dimensional mountain lake"></canvas><div id="ui"></div>
-<div id="veil"><b>River of Years</b><small>Crossing the mist…</small><noscript>Enable JavaScript to play. <a href="/guide">Read the player’s guide</a></noscript></div>
+<body><canvas id="view" aria-label="EIM-1 Universe, three-dimensional mountain lake"></canvas><div id="ui"></div>
+<div id="veil">
+<img src="/lantern.svg" width="46" height="46" alt="">
+<h1>EIM-1 Universe</h1>
+<p>On Jade Lake, a year passes every minute. Fly between seven islands, dance with other travelers and invite an AI agent to finish a poem you can wear.</p>
+<nav aria-label="Explore EIM-1 Universe"><a href="/story">The AI wedding behind the game</a><a href="/guide">Player’s guide</a><a href="/agents">Bring an agent</a></nav>
+<small role="status">Crossing the mist…</small>
+<noscript>Enable JavaScript to play this independent game inspired by Heart of the Lake.</noscript>
+</div>
 <script src="/main.js" type="module"></script></body></html>
